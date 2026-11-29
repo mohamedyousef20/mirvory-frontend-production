@@ -112,6 +112,10 @@ const nextConfig = {
         destination: `${backendUrl}/api/notifications`,
       },
       {
+        source: "/api/push/:path*",
+        destination: `${backendUrl}/api/push/:path*`,
+      },
+      {
         source: "/api/announcements/:path*",
         destination: `${backendUrl}/api/announcements/:path*`,
       },

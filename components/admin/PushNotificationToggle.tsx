@@ -13,7 +13,10 @@ import { Bell, BellOff, BellRing } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
+// Same-origin: /api/push/* is proxied to the backend by next.config.mjs, so the
+// admin cookies (scoped to this site) are sent. Calling the backend host directly
+// would send no cookie and always return 401.
+const API_URL = ""
 
 function urlBase64ToUint8Array(base64: string) {
   const padding = "=".repeat((4 - (base64.length % 4)) % 4)
