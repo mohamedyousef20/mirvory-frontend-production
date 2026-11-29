@@ -53,9 +53,9 @@ function unlockAudio(): boolean {
 }
 
 /**
- * Cash-register "ka-ching", synthesized with Web Audio (no audio file, nothing copyrighted):
- * a short mechanical click ("ka") followed by two bright bell strikes ("ching-ching").
- * Returns false when the browser still blocks sound.
+ * Cash-register "cha-ching", synthesized with Web Audio (no audio file, nothing copied):
+ * a short register clack ("cha": high-passed noise + a low thunk) followed by two bright
+ * bell strikes ("ching"). Returns false when the browser still blocks sound.
  */
 function playChime(): boolean {
   try {
@@ -65,8 +65,8 @@ function playChime(): boolean {
     if (ctx.state !== 'running') return false
     const t0 = ctx.currentTime
 
-    // "ka": a very short burst of high-passed noise
-    const frames = Math.floor(ctx.sampleRate * 0.06)
+    // "cha": a very short burst of high-passed noise
+    const frames = Math.floor(ctx.sampleRate * 0.07)
     const buf = ctx.createBuffer(1, frames, ctx.sampleRate)
     const data = buf.getChannelData(0)
     for (let n = 0; n < frames; n++) data[n] = (Math.random() * 2 - 1) * (1 - n / frames)
@@ -74,33 +74,46 @@ function playChime(): boolean {
     noise.buffer = buf
     const hp = ctx.createBiquadFilter()
     hp.type = 'highpass'
-    hp.frequency.value = 1800
+    hp.frequency.value = 2500
     const noiseGain = ctx.createGain()
-    noiseGain.gain.setValueAtTime(0.5, t0)
-    noiseGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.06)
+    noiseGain.gain.setValueAtTime(0.4, t0)
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.07)
     noise.connect(hp)
     hp.connect(noiseGain)
     noiseGain.connect(ctx.destination)
     noise.start(t0)
 
-    // "ching": bell = a few partials that ring and fade (second strike slightly higher)
+    // low "thunk" under the clack
+    const thunk = ctx.createOscillator()
+    const thunkGain = ctx.createGain()
+    thunk.type = 'sine'
+    thunk.frequency.setValueAtTime(180, t0)
+    thunkGain.gain.setValueAtTime(0.3, t0)
+    thunkGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09)
+    thunk.connect(thunkGain)
+    thunkGain.connect(ctx.destination)
+    thunk.start(t0)
+    thunk.stop(t0 + 0.1)
+
+    // "ching": bell = inharmonic partials that ring and fade
     const strike = (at: number, base: number, peak: number) => {
-      ;[[1, 1], [2.76, 0.5], [5.4, 0.28], [8.9, 0.14]].forEach(([ratio, level]) => {
+      ;[[1, 1], [2.76, 0.6], [5.4, 0.35], [8.93, 0.2]].forEach(([ratio, level]) => {
         const osc = ctx.createOscillator()
         const gain = ctx.createGain()
+        const ring = 1.2 / Math.sqrt(ratio)
         osc.type = 'sine'
         osc.frequency.setValueAtTime(base * ratio, at)
         gain.gain.setValueAtTime(0.0001, at)
-        gain.gain.exponentialRampToValueAtTime(peak * level, at + 0.005)
-        gain.gain.exponentialRampToValueAtTime(0.0001, at + 1.1)
+        gain.gain.exponentialRampToValueAtTime(peak * level, at + 0.003)
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + ring)
         osc.connect(gain)
         gain.connect(ctx.destination)
         osc.start(at)
-        osc.stop(at + 1.15)
+        osc.stop(at + ring + 0.05)
       })
     }
-    strike(t0 + 0.07, 1568, 0.22)  // G6
-    strike(t0 + 0.24, 2093, 0.24)  // C7
+    strike(t0 + 0.11, 2093, 0.2)  // C7
+    strike(t0 + 0.24, 2637, 0.22) // E7
     return true
   } catch {
     return false
