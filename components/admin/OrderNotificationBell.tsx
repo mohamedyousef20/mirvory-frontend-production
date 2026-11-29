@@ -27,22 +27,83 @@ interface OrderNotif {
 const MAX_NOTIFICATIONS = 20
 
 // ---------- tiny Web Audio chime (no external file needed) -------------------
-function playChime() {
+const SOUND_KEY = 'mirvory-order-sound'
+const ADMIN_ROLES = ['admin', 'super_admin']
+let sharedCtx: AudioContext | null = null
+
+function getAudioContext(): AudioContext | null {
   try {
-    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)()
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-    osc.connect(gain)
-    gain.connect(ctx.destination)
-    osc.type = 'sine'
-    osc.frequency.setValueAtTime(880, ctx.currentTime)          // A5
-    osc.frequency.exponentialRampToValueAtTime(660, ctx.currentTime + 0.15) // E5
-    gain.gain.setValueAtTime(0.4, ctx.currentTime)
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5)
-    osc.start(ctx.currentTime)
-    osc.stop(ctx.currentTime + 0.5)
+    if (!sharedCtx) {
+      const Ctor = window.AudioContext || (window as any).webkitAudioContext
+      if (!Ctor) return null
+      sharedCtx = new Ctor()
+    }
+    return sharedCtx
   } catch {
-    // browser may block AudioContext without user interaction — silently ignore
+    return null
+  }
+}
+
+/** Must run inside a click/tap/key handler so the browser allows sound. */
+function unlockAudio(): boolean {
+  const ctx = getAudioContext()
+  if (!ctx) return false
+  if (ctx.state === 'suspended') void ctx.resume().catch(() => {})
+  return true
+}
+
+/**
+ * Cash-register "ka-ching", synthesized with Web Audio (no audio file, nothing copyrighted):
+ * a short mechanical click ("ka") followed by two bright bell strikes ("ching-ching").
+ * Returns false when the browser still blocks sound.
+ */
+function playChime(): boolean {
+  try {
+    const ctx = getAudioContext()
+    if (!ctx) return false
+    if (ctx.state === 'suspended') void ctx.resume().catch(() => {})
+    if (ctx.state !== 'running') return false
+    const t0 = ctx.currentTime
+
+    // "ka": a very short burst of high-passed noise
+    const frames = Math.floor(ctx.sampleRate * 0.06)
+    const buf = ctx.createBuffer(1, frames, ctx.sampleRate)
+    const data = buf.getChannelData(0)
+    for (let n = 0; n < frames; n++) data[n] = (Math.random() * 2 - 1) * (1 - n / frames)
+    const noise = ctx.createBufferSource()
+    noise.buffer = buf
+    const hp = ctx.createBiquadFilter()
+    hp.type = 'highpass'
+    hp.frequency.value = 1800
+    const noiseGain = ctx.createGain()
+    noiseGain.gain.setValueAtTime(0.5, t0)
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.06)
+    noise.connect(hp)
+    hp.connect(noiseGain)
+    noiseGain.connect(ctx.destination)
+    noise.start(t0)
+
+    // "ching": bell = a few partials that ring and fade (second strike slightly higher)
+    const strike = (at: number, base: number, peak: number) => {
+      ;[[1, 1], [2.76, 0.5], [5.4, 0.28], [8.9, 0.14]].forEach(([ratio, level]) => {
+        const osc = ctx.createOscillator()
+        const gain = ctx.createGain()
+        osc.type = 'sine'
+        osc.frequency.setValueAtTime(base * ratio, at)
+        gain.gain.setValueAtTime(0.0001, at)
+        gain.gain.exponentialRampToValueAtTime(peak * level, at + 0.005)
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + 1.1)
+        osc.connect(gain)
+        gain.connect(ctx.destination)
+        osc.start(at)
+        osc.stop(at + 1.15)
+      })
+    }
+    strike(t0 + 0.07, 1568, 0.22)  // G6
+    strike(t0 + 0.24, 2093, 0.24)  // C7
+    return true
+  } catch {
+    return false
   }
 }
 
@@ -51,12 +112,33 @@ export function OrderNotificationBell() {
   const [notifications, setNotifications] = useState<OrderNotif[]>([])
   const [open, setOpen] = useState(false)
   const [audioUnlocked, setAudioUnlocked] = useState(false)
+  const soundOnRef = useRef(false)
   const [showAudioPrompt, setShowAudioPrompt] = useState(false)
   const socketRef = useRef<Socket | null>(null)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const seenIdsRef = useRef<Set<string>>(new Set())
 
   const unreadCount = notifications.filter(n => !n.read).length
+
+  // ── restore the saved sound choice; any click/tap/key after a reload re-allows sound ──
+  useEffect(() => {
+    let saved = false
+    try { saved = localStorage.getItem(SOUND_KEY) === 'on' } catch {}
+    soundOnRef.current = saved
+    setAudioUnlocked(saved)
+    if (!saved) return
+    const reallow = () => {
+      unlockAudio()
+      document.removeEventListener('pointerdown', reallow)
+      document.removeEventListener('keydown', reallow)
+    }
+    document.addEventListener('pointerdown', reallow)
+    document.addEventListener('keydown', reallow)
+    return () => {
+      document.removeEventListener('pointerdown', reallow)
+      document.removeEventListener('keydown', reallow)
+    }
+  }, [])
 
   // ── close dropdown on outside click ──────────────────────────────────────
   useEffect(() => {
@@ -93,17 +175,17 @@ export function OrderNotificationBell() {
       duration: 8000,
     })
 
-    // Play chime if audio is unlocked
-    if (audioUnlocked) {
-      playChime()
+    // Play the chime when sound is on; if the browser still blocks it, ask for one tap
+    if (soundOnRef.current) {
+      if (!playChime()) setShowAudioPrompt(true)
     } else {
       setShowAudioPrompt(true)
     }
-  }, [audioUnlocked])
+  }, [])
 
   // ── Socket connection (admin only) ────────────────────────────────────────
   useEffect(() => {
-    if (!user || user.role !== 'admin') return
+    if (!user || !ADMIN_ROLES.includes(user.role)) return
 
     const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5000'
     const socket = io(socketUrl, { withCredentials: true })
@@ -120,10 +202,14 @@ export function OrderNotificationBell() {
     socket.on('orderCreated', addNotification)
 
     // Fallback: also catch generic notifications about orders
+    // The backend sends type "ORDER_PLACED" on the "notification" event.
+    // The buyer's own receipt message ("تم استلام طلبك") is not a new-order alert.
     socket.on('notification', (data: any) => {
-      if (data?.type === 'new_order' || data?.event === 'newOrder') {
-        addNotification(data)
-      }
+      const isOrderAlert =
+        data?.type === 'ORDER_PLACED' || data?.type === 'new_order' || data?.event === 'newOrder'
+      if (!isOrderAlert) return
+      if (typeof data?.title === 'string' && data.title.includes('تم استلام طلبك')) return
+      addNotification({ ...data, orderId: data.orderId || data.data?.orderId })
     })
 
     return () => {
@@ -134,9 +220,18 @@ export function OrderNotificationBell() {
 
   // ── unlock audio on first user interaction ────────────────────────────────
   const handleUnlockAudio = () => {
+    unlockAudio()
     playChime()
+    soundOnRef.current = true
+    try { localStorage.setItem(SOUND_KEY, 'on') } catch {}
     setAudioUnlocked(true)
     setShowAudioPrompt(false)
+  }
+
+  const handleMuteAudio = () => {
+    soundOnRef.current = false
+    try { localStorage.setItem(SOUND_KEY, 'off') } catch {}
+    setAudioUnlocked(false)
   }
 
   const markAllRead = () =>
@@ -150,7 +245,7 @@ export function OrderNotificationBell() {
     seenIdsRef.current.clear()
   }
 
-  if (!user || user.role !== 'admin') return null
+  if (!user || !ADMIN_ROLES.includes(user.role)) return null
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -247,6 +342,18 @@ export function OrderNotificationBell() {
           </div>
 
           {/* Footer */}
+          {audioUnlocked && (
+            <div className="px-4 py-2 bg-slate-50 border-t border-slate-100 flex gap-2">
+              <button onClick={() => { unlockAudio(); playChime() }}
+                className="flex-1 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg py-1.5 font-medium hover:bg-slate-100 transition">
+                🔊 تجربة النغمة
+              </button>
+              <button onClick={handleMuteAudio}
+                className="flex-1 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg py-1.5 font-medium hover:bg-slate-100 transition">
+                🔇 إيقاف النغمة
+              </button>
+            </div>
+          )}
           {!audioUnlocked && (
             <div className="px-4 py-2 bg-slate-50 border-t border-slate-100">
               <button onClick={handleUnlockAudio}

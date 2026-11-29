@@ -64,6 +64,8 @@ export const metadata: Metadata = {
   description:
     "متجر متخصص في بيع الكوتشيات الميرور والملابس العصرية بأفضل الأسعار وأعلى جودة",
   generator: "v0.dev",
+  // Lets iPhone open the Home Screen icon as a full-screen app (required for Web Push on iOS)
+  appleWebApp: { capable: true, title: "Mirvory", statusBarStyle: "default" },
 }
 
 export default async function RootLayout({
