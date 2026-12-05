@@ -9,11 +9,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params
   const p = await fetchProduct(id)
   if (!p?.title) return {}
-  const desc = String(p.description || "").replace(/\s+/g, " ").trim().slice(0, 160)
+  const raw = String(p.description || "").replace(/\s+/g, " ").trim()
+  const desc = (raw
+    ? `ميرور: ${raw}`
+    : `${p.title} ميرور من ميرفوري — نفس شكل الأوريجينال بخامة كويسة وسعر أقل. اعرف الفرق بين الميرور والأوريجينال وشوف المقاسات المتاحة.`
+  ).slice(0, 160)
   const img = p.image || p.colors?.[0]?.image
   const price = p.discountedPrice ?? p.price
   const url = `${SITE_URL}/products/${id}`
-  const title = `${p.title} | Mirvory`
+  const title = `${p.title} ميرور | Mirvory`
   return {
     title,
     description: desc || undefined,

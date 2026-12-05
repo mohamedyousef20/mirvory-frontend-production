@@ -3,6 +3,7 @@ import { PrepaidNote } from "@/components/prepaid-note"
 import { DELIVERY_ZONES, DELIVERY_NOTE, DELIVERY_NOTE_EN } from "@/lib/delivery-times"
 import { useState, useEffect, useCallback, useRef, useMemo } from "react"
 import { ProductMobile } from "@/components/stitch/ProductScreen"
+import { MirrorNote } from "@/components/mirror-note"
 import { Card, CardContent } from "@/components/ui/card"
 import { MirvoryPageLoader } from "./MirvoryLoader"
 import Image from "next/image"
@@ -700,6 +701,8 @@ const ProductDetail = ({ productId }: { productId: string }) => {
           </div>
 
           <p className="text-muted-foreground text-sm leading-relaxed">{product.description}</p>
+
+          <MirrorNote className="mt-3" />
 
           {product.colors?.length > 0 && (
             <div className="space-y-2">

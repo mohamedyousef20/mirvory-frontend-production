@@ -10,7 +10,7 @@ import { getGuestCartCount } from "@/lib/guestCart"
 import { SuggestPanel, saveRecent } from "./SearchSuggest"
 
 /** Desktop header in the Stitch design language (extension of the mobile Stitch header). Replaces MainNav on md+ for non-classic pages. */
-const links: [string, string][] = [["الرئيسية", "/"], [PRODUCTS_NAV_LABEL, "/products"], ["العروض", "/offers"], ["المساعدة", "/help"]]
+const links: [string, string][] = [["الرئيسية", "/"], [PRODUCTS_NAV_LABEL, "/products"], ["ميرور", "/mirror"], ["العروض", "/offers"], ["المساعدة", "/help"]]
 
 export function StitchDesktopHeader() {
   const { user, cookiesReady, logout } = useAuth()
