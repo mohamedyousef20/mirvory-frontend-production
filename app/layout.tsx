@@ -27,6 +27,7 @@ import { AnnouncementBar } from "@/components/announcement-bar"
 import { DesktopOnly, UnifiedMobileHeader, UnifiedMobileNav, PageOffset } from "@/components/m3/chrome"
 
 import Script from "next/script"
+import { JsonLd, organizationJsonLd } from "@/lib/seo-pages"
 
 // import { SocketProvider } from "@/contexts/SocketProvider"
 
@@ -64,6 +65,8 @@ export const metadata: Metadata = {
   description:
     "متجر متخصص في بيع الكوتشيات الميرور والملابس العصرية بأفضل الأسعار وأعلى جودة",
   generator: "v0.dev",
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", locale: "ar_EG", siteName: "Mirvory", images: [{ url: "/Mirvory-logo.png", width: 1024, height: 1024, alt: "Mirvory" }] },
   // Lets iPhone open the Home Screen icon as a full-screen app (required for Web Push on iOS)
   appleWebApp: { capable: true, title: "Mirvory", statusBarStyle: "default" },
 }
@@ -82,6 +85,7 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <JsonLd data={organizationJsonLd} />
         {/* Material Symbols icon font: self-hosted (public/fonts), preloaded, so icons never depend on Google's servers */}
         <link rel="preload" href="/fonts/material-symbols-outlined.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* Hide icon ligature text (e.g. "shopping_bag") until the icon font has really loaded,

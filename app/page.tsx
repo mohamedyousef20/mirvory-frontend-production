@@ -11,6 +11,7 @@ import { redirect } from "next/navigation"
 import { ShoppingBag } from "lucide-react"
 import { HomeOffersCountdown } from "@/components/home-offers-countdown"
 import { HomePromoBanners } from "@/components/home-promo-banners"
+import { buildMetadata, PAGE_SEO } from "@/lib/seo-pages"
 import StitchHome from "@/components/stitch/StitchHome"
 import DesktopHome from "@/components/stitch/DesktopHome"
 
@@ -26,6 +27,8 @@ function SectionDivider({ icon: Icon, label }: { icon?: React.ElementType; label
   )
 }
 
+export const metadata = buildMetadata(PAGE_SEO.home)
+
 export default async function Home() {
   const user = await getUserServer()
   if (user?.role === "seller") {
@@ -34,6 +37,7 @@ export default async function Home() {
 
   return (
     <>
+    <h1 className="sr-only">كوتشي ميرور رجالي في مصر (Mirror Sneakers)</h1>
     <div className="md:hidden"><StitchHome /></div>
     <DesktopHome />
     {/* Legacy desktop home kept below but hidden: delete this block once the Stitch desktop home is approved. */}

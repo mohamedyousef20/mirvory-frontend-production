@@ -177,9 +177,9 @@ export default function DesktopHome() {
             <span className="self-start inline-flex items-center gap-1.5 px-3 py-1 rounded-[9999px] bg-white/10 border border-white/15 text-xs font-bold text-emerald-300">
               <span className="material-symbols-outlined text-[16px]">verified_user</span> ضمان استبدال 14 يوم
             </span>
-            <h1 className="text-5xl font-black leading-[1.2] tracking-tight">
+            <h2 className="text-5xl font-black leading-[1.2] tracking-tight">
               {hero?.title || "سنيكرز، جرّبه قبل ما تدفع"}
-            </h1>
+            </h2>
             <p className="text-base text-slate-300 leading-relaxed max-w-xl">
               {hero?.content || "أحدث الموديلات من أشهر الماركات بأسعار واضحة، معاينة عند الاستلام، واستبدال واسترجاع لمدة 14 يوم."}
             </p>

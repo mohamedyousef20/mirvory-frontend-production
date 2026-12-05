@@ -4,6 +4,7 @@ import { SideAds } from "@/components/side-ads"
 import { SiteFooter } from "@/components/site-footer"
 import type { Metadata } from "next"
 import { SITE_URL, fetchProduct } from "@/lib/seo"
+import { JsonLd, breadcrumbJsonLd, productJsonLd } from "@/lib/seo-pages"
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const img = p.image || p.colors?.[0]?.image
   const price = p.discountedPrice ?? p.price
   const url = `${SITE_URL}/products/${id}`
-  const title = `${p.title} ميرور | Mirvory`
+  const title = `${String(p.title).includes("ميرور") ? p.title : `${p.title} ميرور`} | Mirvory`
   return {
     title,
     description: desc || undefined,
@@ -30,8 +31,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+  const p = await fetchProduct(id)
   return (
     <div className="flex min-h-screen flex-col">
+      {p?.title && (
+        <>
+          <JsonLd data={productJsonLd(p, `/products/${id}`)} />
+          <JsonLd data={breadcrumbJsonLd([{ name: "الرئيسية", path: "/" }, { name: "كل الكوتشيات", path: "/products" }, { name: p.title, path: `/products/${id}` }])} />
+        </>
+      )}
       <main className="flex-1">
         <ProductDetail productId={id} />
         <SideAds placement="product" />
