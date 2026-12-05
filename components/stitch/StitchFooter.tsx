@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation"
 
 /** Footer in the Stitch design language: slate surface, Cairo, rounded-2xl cards, same trust icons as the home screen. */
 const cols: { title: string; links: [string, string][] }[] = [
-  { title: "تسوّق", links: [["كل المنتجات", "/products"], ["العروض", "/offers"], ["المفضلة", "/wishlist"], ["السلة", "/cart"]] },
+  { title: "تسوّق", links: [["كل المنتجات", "/products"], ["أحذية ميرور", "/mirror"], ["العروض", "/offers"], ["المفضلة", "/wishlist"], ["السلة", "/cart"]] },
   { title: "مساعدة", links: [["الأسئلة الشائعة", "/faq"], ["دليل المقاسات", "/size-guide"], ["تتبع طلباتي", "/orders"], ["اطلب منتجك", "/request-product"]] },
   { title: "السياسات", links: [["سياسة الاستبدال والاسترجاع", "/return-policy"], ["الشروط والأحكام", "/terms"], ["الخصوصية", "/privacy"]] },
 ]

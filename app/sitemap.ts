@@ -5,7 +5,7 @@ export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, categories] = await Promise.all([fetchAllProducts(), fetchCategories()])
-  const statics = ["", "/products", "/offers", "/about", "/contact", "/faq", "/size-guide", "/return-policy", "/privacy", "/terms"]
+  const statics = ["", "/products", "/mirror", "/offers", "/about", "/contact", "/faq", "/size-guide", "/return-policy", "/privacy", "/terms"]
   return [
     ...statics.map((p) => ({ url: `${SITE_URL}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.6 })),
     ...categories.filter((c: any) => c?._id).map((c: any) => ({

@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { shippingSettingsService } from "@/lib/api"
 import { DeliveryEstimate } from "@/components/stitch/DeliveryEstimate"
 import { ProductVideo } from "@/components/stitch/ProductVideo"
+import { MirrorNote } from "@/components/mirror-note"
 
 type Color = { name: string; value: string; image?: string | null; available?: boolean; sizes?: { size: string; quantity: number }[] }
 
@@ -327,6 +328,8 @@ export function ProductMobileInner(p: ProductMobileProps) {
             </div>
           </div>
         </section>
+
+        <MirrorNote className="mt-[1.5rem]" />
 
         <section className="mt-[1.5rem] flex flex-col gap-2.5">
           {lines[0] && <p className="px-1 text-[13px] leading-relaxed text-[#434655] line-clamp-2">{lines[0]}</p>}
