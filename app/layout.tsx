@@ -63,7 +63,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://www.mirvory.net"),
   title: "Mirvory - متجر الكوتشيات والملابس",
   description:
-    "متجر متخصص في بيع الكوتشيات الميرور والملابس العصرية بأفضل الأسعار وأعلى جودة",
+    "متجر كوتشيات ميرور وأوريجنال والملابس العصرية بأفضل الأسعار",
   generator: "v0.dev",
   alternates: { canonical: "./" },
   openGraph: { type: "website", locale: "ar_EG", siteName: "Mirvory", images: [{ url: "/Mirvory-logo.png", width: 1024, height: 1024, alt: "Mirvory" }] },

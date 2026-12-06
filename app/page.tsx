@@ -37,7 +37,7 @@ export default async function Home() {
 
   return (
     <>
-    <h1 className="sr-only">كوتشي ميرور رجالي في مصر (Mirror Sneakers)</h1>
+    <h1 className="sr-only">كوتشي رجالي في مصر: ميرور وأوريجنال (Mirror & Original)</h1>
     <div className="md:hidden"><StitchHome /></div>
     <DesktopHome />
     {/* Legacy desktop home kept below but hidden: delete this block once the Stitch desktop home is approved. */}

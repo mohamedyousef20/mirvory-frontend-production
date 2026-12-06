@@ -4,27 +4,31 @@ import { SideAds } from "@/components/side-ads"
 import { SiteFooter } from "@/components/site-footer"
 import type { Metadata } from "next"
 import { SITE_URL, fetchProduct } from "@/lib/seo"
+import { getTier, kindWord } from "@/lib/product-tiers"
 import { JsonLd, breadcrumbJsonLd, productJsonLd } from "@/lib/seo-pages"
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
   const p = await fetchProduct(id)
   if (!p?.title) return {}
+  const tier = getTier(p)
   const raw = String(p.description || "").replace(/\s+/g, " ").trim()
   const desc = (raw
-    ? `ميرور: ${raw}`
-    : `${p.title} ميرور من ميرفوري — نفس شكل الأوريجينال بخامة كويسة وسعر أقل. اعرف الفرق بين الميرور والأوريجينال وشوف المقاسات المتاحة.`
-  ).slice(0, 160)
+    ? raw
+    : `${p.title} من ميرفوري. شوف الصور والسعر والمقاسات المتاحة واطلب أونلاين مع الدفع عند الاستلام.`
+  )
+  const desc2 = (tier ? `${tier.label}${tier.note ? `: ${tier.note}` : ""}. ${desc}` : desc).slice(0, 160)
   const img = p.image || p.colors?.[0]?.image
   const price = p.discountedPrice ?? p.price
   const url = `${SITE_URL}/products/${id}`
-  const title = `${String(p.title).includes("ميرور") ? p.title : `${p.title} ميرور`} | Mirvory`
+  const kw = kindWord(p)
+  const title = `${kw && !String(p.title).includes(kw) ? `${p.title} ${kw}` : p.title} | Mirvory`
   return {
     title,
-    description: desc || undefined,
+    description: desc2 || undefined,
     alternates: { canonical: url },
-    openGraph: { title, description: desc || undefined, url, type: "website", locale: "ar_EG", siteName: "Mirvory", images: img ? [{ url: img }] : undefined },
-    twitter: { card: "summary_large_image", title, description: desc || undefined, images: img ? [img] : undefined },
+    openGraph: { title, description: desc2 || undefined, url, type: "website", locale: "ar_EG", siteName: "Mirvory", images: img ? [{ url: img }] : undefined },
+    twitter: { card: "summary_large_image", title, description: desc2 || undefined, images: img ? [img] : undefined },
     other: price ? { "product:price:amount": String(price), "product:price:currency": "EGP" } : undefined,
   }
 }

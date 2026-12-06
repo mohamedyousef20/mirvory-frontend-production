@@ -2,6 +2,7 @@
 // Pure data/functions: safe to import from server components and layouts.
 import type { Metadata } from "next"
 import { SITE_URL } from "@/lib/seo"
+import { getTier } from "@/lib/product-tiers"
 
 export const BRAND = "Mirvory"
 
@@ -10,9 +11,9 @@ export type PageSeo = { title: string; description: string; path: string }
 export const PAGE_SEO = {
   home: {
     path: "/",
-    title: "كوتشي ميرور في مصر: موديلات وأسعار ومقاسات (Mirror Sneakers) | Mirvory",
+    title: "كوتشي رجالي في مصر: ميرور وأوريجنال، أسعار ومقاسات | Mirvory",
     description:
-      "تسوق كوتشي ميرور رجالي: إير فورس ونيو بالانس 9060 وأسيكس وديور. شوف الصور والأسعار والمقاسات واطلب أونلاين مع الدفع عند الاستلام.",
+      "تسوق كوتشي رجالي ميرور وأوريجنال: إير فورس ونيو بالانس 9060 وأسيكس وديور. شوف الصور والأسعار والمقاسات واطلب أونلاين مع الدفع عند الاستلام.",
   },
   products: {
     path: "/products",
@@ -44,8 +45,8 @@ export const PAGE_SEO = {
   },
   about: {
     path: "/about",
-    title: "عن ميرفوري: متجر كوتشي ميرور في مصر | Mirvory",
-    description: "تعرّف على ميرفوري، متجر كوتشي ميرور رجالي: إزاي بنختار الموديلات وإزاي بنوصل لحد باب بيتك.",
+    title: "عن ميرفوري: متجر كوتشي رجالي في مصر | Mirvory",
+    description: "تعرّف على ميرفوري، متجر كوتشي رجالي ميرور وأوريجنال: إزاي بنختار الموديلات وإزاي بنوصل لحد باب بيتك.",
   },
   contact: {
     path: "/contact",
@@ -126,6 +127,7 @@ export function productJsonLd(p: any, urlPath: string) {
     image: images,
     sku: String(p._id),
     brand: { "@type": "Brand", name: BRAND },
+    ...(getTier(p) ? { additionalProperty: [{ "@type": "PropertyValue", name: "مستوى الجودة", value: getTier(p)!.label }] } : {}),
     offers: {
       "@type": "Offer",
       url: `${SITE_URL}${urlPath}`,
