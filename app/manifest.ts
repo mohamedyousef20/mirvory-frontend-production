@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Mirvory - متجر الكوتشيات والملابس",
     short_name: "Mirvory",
-    description: "متجر متخصص في بيع الكوتشيات الميرور والملابس",
+    description: "متجر كوتشيات ميرور وأوريجنال والملابس",
     id: "/",
     start_url: "/",
     scope: "/",

@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
 import { SITE_URL, fetchAllProducts } from "@/lib/seo"
+import { isMirrorTier } from "@/lib/product-tiers"
+import { TierBadge } from "@/components/tier-label"
 import { PageShell, Card } from "@/components/stitch/PageKit"
 import { WhatsAppHelpButton } from "@/components/whatsapp-help-button"
 
@@ -46,7 +48,7 @@ const COMPARE: [string, string, string][] = [
 
 export default async function MirrorPage() {
   const all = (await fetchAllProducts()) as Product[]
-  const products = all.filter((p) => p?._id && p?.title)
+  const products = all.filter((p) => p?._id && p?.title && isMirrorTier(p))
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -57,7 +59,7 @@ export default async function MirrorPage() {
       position: i + 1,
       item: {
         "@type": "Product",
-        name: `${p.title} ميرور`,
+        name: p.title,
         image: p.image || p.colors?.[0]?.image,
         url: `${SITE_URL}/products/${p._id}`,
         offers: {
@@ -78,11 +80,11 @@ export default async function MirrorPage() {
       <header className="space-y-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dbeafe] px-3.5 py-1 text-[12px] font-bold text-[#004ac6]">
           <span className="material-symbols-outlined text-[16px]">verified</span>
-          كل الموديلات عندنا ميرور
+          شرح الميرور
         </span>
         <h1 className="text-[26px] font-extrabold leading-tight text-slate-900 md:text-3xl">أحذية ميرور</h1>
         <p className="text-[14px] leading-relaxed text-slate-600 md:text-[15px]">
-          هنا الشرح الكامل: يعني إيه ميرور، وإيه الفرق بينه وبين الأوريجينال في الخامة والجودة والسعر، وتحته كل موديل عندنا بسعره والمقاسات المتاحة دلوقتي.
+          هنا الشرح الكامل: يعني إيه ميرور، وإيه الفرق بينه وبين الأوريجينال في الخامة والجودة والسعر، وتحته الموديلات اللي عندنا ميرور بسعرها والمقاسات المتاحة دلوقتي.
         </p>
       </header>
 
@@ -129,14 +131,14 @@ export default async function MirrorPage() {
 
       <section className="mt-8">
         <div className="mb-3">
-          <h2 className="text-[20px] font-extrabold text-slate-900 md:text-2xl">كل موديلات الميرور</h2>
+          <h2 className="text-[20px] font-extrabold text-slate-900 md:text-2xl">موديلات الميرور عندنا</h2>
           <p className="mt-1 text-[13px] text-slate-500">السعر والمقاسات المتاحة بيتحدثوا من مخزون الموقع.</p>
           <Link href="/products" className="mt-1 inline-block text-[13px] font-bold text-[#004ac6]">كل المنتجات ←</Link>
         </div>
 
         {products.length === 0 ? (
           <Card>
-            <p className="p-6 text-center text-sm text-slate-500">الموديلات بتتحمل حالياً، جرّب تحديث الصفحة بعد شوية.</p>
+            <p className="p-6 text-center text-sm text-slate-500">مفيش موديلات ميرور معروضة دلوقتي. شوف كل المنتجات من القايمة.</p>
           </Card>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -148,7 +150,7 @@ export default async function MirrorPage() {
               return (
                 <Card key={p._id} className="flex flex-col">
                   <Link href={`/products/${p._id}`} className="relative block aspect-[4/3] w-full bg-white">
-                    {img && <Image src={img} alt={`${p.title} ميرور`} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-contain p-2" />}
+                    {img && <Image src={img} alt={p.title} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-contain p-2" />}
                     {hasDiscount && (
                       <span className="absolute top-2 start-2 rounded-full bg-[#004ac6] px-2 py-0.5 text-[11px] font-bold text-white">
                         -{Math.round(p.discountPercentage ?? 0)}%
@@ -158,7 +160,7 @@ export default async function MirrorPage() {
                   <div className="flex flex-1 flex-col gap-2 p-3.5">
                     <h3 className="text-[15px] font-extrabold leading-snug text-slate-900">
                       <Link href={`/products/${p._id}`}>
-                        {p.title} <span className="text-[#004ac6]">ميرور</span>
+                        {p.title} <TierBadge product={p} className="align-middle" />
                       </Link>
                     </h3>
                     <div className="flex items-baseline gap-2">

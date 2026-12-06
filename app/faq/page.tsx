@@ -4,6 +4,7 @@ import { PageShell, Card, CardContent, CardHeader, CardTitle, Badge } from "@/co
 
 import { useLanguage } from "@/components/language-provider";
 import { cn } from "@/lib/utils"
+import { JsonLd } from "@/lib/seo-pages"
 import { HelpCircle, ShoppingBag, Store, CreditCard, ShieldCheck } from "lucide-react"
 
 const faqCategories = [
@@ -107,6 +108,7 @@ export default function FAQPage() {
 
     return (
         <PageShell>
+        <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqCategories.flatMap((c) => c.faqs.map((f) => ({ "@type": "Question", name: f.qAr, acceptedAnswer: { "@type": "Answer", text: f.aAr } }))) }} />
         <div className="space-y-8 pb-10">
             <div className="text-center space-y-4">
                 <Badge>

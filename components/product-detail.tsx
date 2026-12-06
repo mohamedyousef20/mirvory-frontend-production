@@ -1,4 +1,5 @@
 "use client"
+import { TierBlock } from "@/components/tier-label"
 import { PrepaidNote } from "@/components/prepaid-note"
 import { DELIVERY_ZONES, DELIVERY_NOTE, DELIVERY_NOTE_EN } from "@/lib/delivery-times"
 import { useState, useEffect, useCallback, useRef, useMemo } from "react"
@@ -693,6 +694,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
                 </span>
               )}
             </div>
+            <TierBlock product={product} className="my-2" />
             {!isOutOfStock ? (
               <span className="text-sm text-green-600 font-medium">● {language === "ar" ? "متوفر" : "In Stock"}</span>
             ) : (
@@ -702,7 +704,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
 
           <p className="text-muted-foreground text-sm leading-relaxed">{product.description}</p>
 
-          <MirrorNote className="mt-3" />
+          <MirrorNote product={product} className="mt-3" />
 
           {product.colors?.length > 0 && (
             <div className="space-y-2">

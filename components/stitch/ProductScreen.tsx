@@ -329,7 +329,7 @@ export function ProductMobileInner(p: ProductMobileProps) {
           </div>
         </section>
 
-        <MirrorNote className="mt-[1.5rem]" />
+        <MirrorNote product={product} className="mt-[1.5rem]" />
 
         <section className="mt-[1.5rem] flex flex-col gap-2.5">
           {lines[0] && <p className="px-1 text-[13px] leading-relaxed text-[#434655] line-clamp-2">{lines[0]}</p>}

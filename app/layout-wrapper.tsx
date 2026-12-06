@@ -1,11 +1,10 @@
 // frontend/app/layout-wrapper.tsx
 'use client'
 
-import dynamic from 'next/dynamic'
-
-const SocketProvider = dynamic(() => import('@/contexts/SocketProvider').then((m) => m.SocketProvider), {
-  ssr: false,
-})
+// SEO: this used to load SocketProvider with next/dynamic({ ssr: false }), which made Next bail the
+// whole page out to client-side rendering (empty <body> in the initial HTML: no H1, no content, no JSON-LD).
+// SocketProvider only opens its socket inside useEffect, so it is safe to server-render.
+import { SocketProvider } from '@/contexts/SocketProvider'
 
 interface LayoutWrapperProps {
   children: React.ReactNode

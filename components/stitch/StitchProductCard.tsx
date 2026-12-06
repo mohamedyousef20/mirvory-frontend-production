@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import { useAuth } from "@/contexts/AuthProvider"
 import { cartService } from "@/lib/api"
 import { addToGuestCart } from "@/lib/guestCart"
+import { TierBadge } from "@/components/tier-label"
 import { getProductImage, getTotalStock } from "@/lib/productVariants"
 import { normalizeImageUrl } from "@/src/lib/normalizeImageUrl"
 
@@ -115,6 +116,7 @@ export function StitchProductCard({ p, fav, onFav }: { p: any; fav: boolean; onF
           </span>
           {hasDiscount && <span className="text-[11px] font-semibold text-slate-400 line-through">{fmt(price)}</span>}
         </div>
+        <TierBadge product={p} className="self-start" />
 
         {!out && colors.length > 1 && (
           <div className="flex items-center gap-1.5 overflow-hidden" aria-label="الألوان">

@@ -1,5 +1,6 @@
 'use client'
 
+import { TierFields } from '@/components/admin/TierFields';
 import { useState, useEffect } from 'react';
 
 import { useLanguage } from '@/hooks/useLanguage';
@@ -221,6 +222,8 @@ export default function AddProductForm({ onClose }: AddProductFormProps) {
     discountedPrice: '',
     category: '',
     brand: '',
+    tier: '',
+    tierNote: '',
     colors: [] as Color[],
     isFeatured: false,
     status: 'available' as 'available' | 'pending',
@@ -328,6 +331,9 @@ export default function AddProductForm({ onClose }: AddProductFormProps) {
       .max(100)
       .allow('')
       .default(''),
+
+    tier: Joi.string().valid('', 'mirror', 'premium', 'import').allow('').default(''),
+    tierNote: Joi.string().trim().max(200).allow('').default(''),
 
     // v5: sizes are managed per-color — no flat global sizes
 
@@ -905,6 +911,12 @@ export default function AddProductForm({ onClose }: AddProductFormProps) {
 
         brand:
           newProduct.brand,
+
+        tier:
+          newProduct.tier,
+
+        tierNote:
+          newProduct.tierNote,
 
         colors:
           newProduct.colors,
@@ -1642,6 +1654,8 @@ export default function AddProductForm({ onClose }: AddProductFormProps) {
             </Select>
 
           </div>
+
+          <TierFields ar={language === 'ar'} tier={newProduct.tier} tierNote={newProduct.tierNote} onChange={(v) => setNewProduct(prev => ({ ...prev, ...v }))} />
 
           {/* =====================================================
               PRODUCT IMAGES

@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select';
+import { TierFields } from '@/components/admin/TierFields';
 import { toast } from 'sonner';
 import ImageUploader from '@/components/ImageUploader';
 import { categoryService, productService } from '@/lib/api';
@@ -210,6 +211,8 @@ export default function EditProductPage() {
     category: '',
     deletedColorImages: [] as string[],
     brand: '',
+    tier: '',
+    tierNote: '',
     colors: [] as Color[],
     isFeatured: false,
     isTrusted: false,
@@ -317,6 +320,9 @@ export default function EditProductPage() {
       .max(100)
       .allow('')
       .default(''),
+
+    tier: Joi.string().valid('', 'mirror', 'premium', 'import').allow('').default(''),
+    tierNote: Joi.string().trim().max(200).allow('').default(''),
 
     deletedColorImages: Joi.array().items(Joi.string().trim()).default([]),
 
@@ -432,6 +438,8 @@ export default function EditProductPage() {
           category: typeof prod.category === 'object' ? prod.category._id : prod.category,
           deletedColorImages: [],
           brand: prod.brand || '',
+          tier: prod.tier || '',
+          tierNote: prod.tierNote || '',
           // v5: flat sizes not stored in form state
           colors: cleanedColors,
           isFeatured: prod.isFeatured || false,
@@ -703,6 +711,7 @@ export default function EditProductPage() {
         discountedPrice: parseFloat(newProduct.discountedPrice) || parseFloat(newProduct.price),
         category: newProduct.category,
         brand: newProduct.brand,
+        ...(isAdminUser ? { tier: newProduct.tier, tierNote: newProduct.tierNote } : {}),
         deletedColorImages: newProduct.deletedColorImages,
         colors: newProduct.colors.map(({ _id, name, value, image, available, sizes }) => ({
           ...(_id ? { _id } : {}),
@@ -917,6 +926,8 @@ export default function EditProductPage() {
                 placeholder={ar ? 'أدخل العلامة التجارية' : 'Enter brand'}
               />
             </div>
+
+            {isAdminUser && <TierFields ar={ar} tier={newProduct.tier} tierNote={newProduct.tierNote} onChange={(v) => setNewProduct(prev => ({ ...prev, ...v }))} />}
 
             <div><Label htmlFor="tags">{ar ? 'كلمات البحث (بفاصلة إنجليزية)' : 'Tags (comma separated)'}</Label><Input id="tags" name="tags" value={newProduct.tags} onChange={handleInputChange} /></div>
             {/* Video URL (optional) */}
