@@ -15,6 +15,7 @@ interface Data {
   returnReasons: { reason: string; type: string; count: number }[]
   abandonedCarts: { count: number; value: number; list: { name: string; phone: string; value: number; items: string[]; updatedAt: string }[] }
   customers: { guest: { orders: number; aov: number }; registered: { orders: number; aov: number }; registeredBuyers: number; repeatBuyers: number; repeatRate: number; avgDaysBetweenOrders: number | null }
+  orders?: { total: number; cancelled: number; live: number; trackedSessions: number }
   tracking: { events: number }
 }
 const fmt = (n: number) => new Intl.NumberFormat("ar-EG").format(Math.round(n))
@@ -51,6 +52,10 @@ export function BehaviorTab() {
 
   const maxN = Math.max(1, ...(data?.funnel.map((s) => s.n) || [1]))
   const noEvents = data && data.funnel[0].n === 0
+  // Falls back to the tracked number if the backend has not been updated yet.
+  const ordersTotal = data?.orders?.total ?? data?.funnel?.[4]?.n ?? 0
+  const ordersCancelled = data?.orders?.cancelled ?? 0
+  const trackedSessions = data?.orders?.trackedSessions ?? data?.funnel?.[4]?.n ?? 0
 
   return (
     <div className="space-y-5" dir="rtl">
@@ -68,7 +73,7 @@ export function BehaviorTab() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <Kpi label="جلسات الزيارة" value={fmt(data.funnel[0].n)} />
-          <Kpi label="نسبة إتمام الطلب من الزيارات" value={`${data.funnel[4].ofVisits}%`} hint={`${fmt(data.funnel[4].n)} طلب`} />
+          <Kpi label="نسبة إتمام الطلب من الزيارات" value={`${data.funnel[4].ofVisits}%`} hint={`${fmt(ordersTotal)} طلب${ordersCancelled ? ` (منها ${fmt(ordersCancelled)} ملغى)` : ""}`} />
           <Kpi label="سلات متروكة (24 ساعة+)" value={fmt(data.abandonedCarts.count)} hint={`${fmt(data.abandonedCarts.value)} ج.م`} />
           <Kpi label="نسبة العملاء المكررين" value={`${data.customers.repeatRate}%`} hint={data.customers.avgDaysBetweenOrders ? `كل ${fmt(data.customers.avgDaysBetweenOrders)} يوم تقريباً` : undefined} />
         </div>
@@ -82,9 +87,12 @@ export function BehaviorTab() {
           ))}
           <div className="grid grid-cols-3 gap-2 pt-2">
             {Object.entries(data.byDevice).map(([d, v]) => (
-              <div key={d} className="rounded-xl bg-slate-50 p-3 text-xs"><p className="font-bold mb-1">{DEV[d] || d}</p><p>زيارات: {fmt(v.pageview || 0)}</p><p>سلة: {fmt(v.add_to_cart || 0)}</p><p>طلبات: {fmt(v.purchase || 0)}</p></div>
+              <div key={d} className="rounded-xl bg-slate-50 p-3 text-xs"><p className="font-bold mb-1">{DEV[d] || d}</p><p>زيارات: {fmt(v.pageview || 0)}</p><p>سلة: {fmt(v.add_to_cart || 0)}</p><p>أكملوا الشراء (جلسات): {fmt(v.purchase || 0)}</p></div>
             ))}
           </div>
+          <p className="text-[11px] text-muted-foreground leading-5 pt-1">
+            رقم «أكمل الطلب» فوق هو عدد الطلبات المسجلة في صفحة الطلبات خلال {fmt(data.days)} يوم، ومنها {fmt(ordersCancelled)} ملغى. التتبع سجّل {fmt(trackedSessions)} جلسة أكملت الشراء؛ الفرق طلبات اتشالت من الداشبورد بعد ما اتسجلت، أو جلسة واحدة عملت أكتر من طلب.
+          </p>
         </CardContent></Card>
 
         <Card><CardHeader><CardTitle className="text-base">سلات متروكة (حسابات مسجلة)</CardTitle></CardHeader><CardContent>
@@ -112,6 +120,7 @@ export function BehaviorTab() {
           <Card><CardHeader><CardTitle className="text-base">العملاء</CardTitle></CardHeader><CardContent className="text-sm space-y-2">
             <p>متوسط قيمة الطلب: مسجل <b>{fmt(data.customers.registered.aov)}</b> ج.م ({fmt(data.customers.registered.orders)} طلب) • ضيف <b>{fmt(data.customers.guest.aov)}</b> ج.م ({fmt(data.customers.guest.orders)} طلب)</p>
             <p>عملاء مسجلين اشتروا: <b>{fmt(data.customers.registeredBuyers)}</b> • اشتروا مرتين أو أكتر: <b>{fmt(data.customers.repeatBuyers)}</b> ({data.customers.repeatRate}%)</p>
+            <p className="text-xs text-muted-foreground">طلبات ملغاة خلال الفترة: <b>{fmt(ordersCancelled)}</b> (مش داخلة في الأرقام اللي فوق)</p>
           </CardContent></Card>
           <Card><CardHeader><CardTitle className="text-base">مصادر الزيارات</CardTitle></CardHeader><CardContent>
             {!data.sources.length ? <p className="text-sm text-muted-foreground">لا توجد بيانات</p> : <ul className="space-y-1.5 text-sm">{data.sources.map((s) => <li key={s.source} className="flex justify-between"><span>{s.source}</span><b>{fmt(s.sessions)}</b></li>)}</ul>}</CardContent></Card>
