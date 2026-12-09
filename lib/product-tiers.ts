@@ -21,16 +21,36 @@ export const TIER_DEFAULT_NOTES: Record<TierKey, string> = {
   import: "",
 }
 
+/**
+ * Tiers the owner confirmed in conversation while the admin field cannot save one: the backend
+ * updateProduct whitelist has no tier/tierNote, so «مستوى الجودة» drops on save and the API
+ * returns no tier. Keyed by product _id. Delete an entry once the same tier is saved in the admin.
+ * 6add74bd9e329c87a2c0ed65 = نيو بلنس 9060 (New Balance 9060), «ميرور», confirmed by the owner Dec 9 2026.
+ */
+export const CONFIRMED_TIERS: Record<string, TierKey> = {
+  "6add74bd9e329c87a2c0ed65": "mirror",
+}
+
+/** The tier in force: what the admin stored, else the tier the owner confirmed in conversation. */
+export function tierKey(p: any): TierKey | null {
+  const stored = p?.tier as TierKey
+  if (stored && TIER_KEYS.includes(stored)) return stored
+  return CONFIRMED_TIERS[String(p?._id || "")] ?? null
+}
+
 export function getTier(p: any): { key: TierKey; label: string; note: string } | null {
-  const key = p?.tier as TierKey
-  if (!key || !TIER_KEYS.includes(key)) return null
+  const key = tierKey(p)
+  if (!key) return null
   const note = String(p?.tierNote || "").trim() || TIER_DEFAULT_NOTES[key]
   return { key, label: TIER_LABELS[key], note }
 }
 
-/** True only when the owner set the tier to mirror or mirror premium. No tier = no mirror claim. */
-export const isMirrorTier = (p: any) => p?.tier === "mirror" || p?.tier === "premium"
-export const isImportTier = (p: any) => p?.tier === "import"
+/** True only when the tier in force is mirror or mirror premium. No tier = no mirror claim. */
+export const isMirrorTier = (p: any) => {
+  const key = tierKey(p)
+  return key === "mirror" || key === "premium"
+}
+export const isImportTier = (p: any) => tierKey(p) === "import"
 /** Word used in titles: "ميرور" / "أوريجنال" only when the tier says so, otherwise "" (no claim). */
 export const kindWord = (p: any) => (isMirrorTier(p) ? "ميرور" : isImportTier(p) ? "أوريجنال" : "")
 
