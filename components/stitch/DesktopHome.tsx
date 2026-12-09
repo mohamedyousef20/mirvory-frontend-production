@@ -3,6 +3,7 @@
 import { SideAds } from "@/components/side-ads"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
+import { OfferCountdown } from "@/components/offer-countdown"
 import { announcementService, categoryService, offerService, productService, shippingSettingsService, wishlistService } from "@/lib/api"
 import { useAuth } from "@/contexts/AuthProvider"
 import { getProductImage } from "@/lib/productVariants"
@@ -155,7 +156,6 @@ export default function DesktopHome() {
     () => offers.filter((o) => o.isActive !== false && new Date(o.endDate).getTime() > now && new Date(o.startDate).getTime() <= now).sort((a, b) => +new Date(a.endDate) - +new Date(b.endDate))[0],
     [offers, now]
   )
-  const left = liveOffer ? Math.max(0, Math.floor((Math.min(new Date(liveOffer.endDate).getTime(), new Date(liveOffer.startDate).getTime() + 24 * 3600 * 1000) - now) / 1000)) : 0
   const pool = best.length ? best : fresh
   const deal = useMemo(() => [...pool, ...fresh].filter((p) => p.discountPercentage > 0).sort((a, b) => b.discountPercentage - a.discountPercentage)[0], [pool, fresh])
   const hero = slides[slide]
@@ -253,11 +253,7 @@ export default function DesktopHome() {
                   <span className="material-symbols-outlined text-[16px]">bolt</span>{liveOffer?.title || "صفقة اليوم"}
                 </span>
                 {liveOffer && (
-                  <span dir="ltr" className={`${num} inline-flex items-center gap-1 text-sm font-bold text-amber-300`}>
-                    <span className="bg-white/10 px-2 py-1 rounded-md">{pad(Math.floor(left / 3600))}</span>:
-                    <span className="bg-white/10 px-2 py-1 rounded-md">{pad(Math.floor((left % 3600) / 60))}</span>:
-                    <span className="bg-white/10 px-2 py-1 rounded-md text-rose-300">{pad(left % 60)}</span>
-                  </span>
+                  <OfferCountdown start={liveOffer.startDate} end={liveOffer.endDate} variant="dark" className="text-sm" />
                 )}
               </div>
               <h3 className="text-3xl font-black">{deal.title}</h3>

@@ -23,6 +23,7 @@ import { toast } from "react-hot-toast"
 import { productService, cartService, wishlistService, offerService } from "@/lib/api"
 import { announcementService } from "@/lib/api/services/announcementService"
 import { StitchProductCard } from "@/components/stitch/StitchProductCard"
+import { OfferCountdown } from "@/components/offer-countdown"
 import { useLanguage } from "@/components/language-provider"
 import { useAuth } from "@/contexts/AuthProvider"
 import { addToGuestCart } from "@/lib/guestCart"
@@ -592,9 +593,12 @@ export function OffersPage() {
                         </p>
                       )}
                       <div className="flex items-center justify-between mt-4">
-                        <div className="text-xs text-slate-400">
-                          {language === "ar" ? "ينتهي:" : "Ends:"}{" "}
-                          {formatDate(offer.endDate, language)}
+                        <div className="flex flex-col gap-1">
+                          <OfferCountdown start={offer.startDate} end={offer.endDate} variant="boxes" className="text-sm" />
+                          <div className="text-xs text-slate-400">
+                            {language === "ar" ? "ينتهي:" : "Ends:"}{" "}
+                            {formatDate(offer.endDate, language)}
+                          </div>
                         </div>
                         {offer.usageLimit && (
                           <div className="text-xs text-slate-400">

@@ -4,6 +4,7 @@ import { SideAds } from "@/components/side-ads"
 import { StitchProductCard } from "./StitchProductCard"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
+import { OfferCountdown } from "@/components/offer-countdown"
 import { announcementService, categoryService, loyaltyService, offerService, productService, shippingSettingsService, wishlistService } from "@/lib/api"
 import { useAuth } from "@/contexts/AuthProvider"
 import { getProductImage } from "@/lib/productVariants"
@@ -91,7 +92,6 @@ export default function StitchHome() {
   }, [deal])
 
   // 24-hour deal timer: counts down from the offer start, never past the offer end
-  const left = liveOffer ? Math.max(0, Math.floor((Math.min(new Date(liveOffer.endDate).getTime(), new Date(liveOffer.startDate).getTime() + 24 * 3600 * 1000) - now) / 1000)) : 0
 
   const toggleFav = async (id: string) => {
     if (!authed) return toast.error("سجّل الدخول لإضافة المنتج للمفضلة")
@@ -188,12 +188,7 @@ export default function StitchHome() {
               {liveOffer && (
                 <div className="flex items-center gap-1.5 bg-slate-800/80 border border-slate-700/60 px-2.5 py-1 rounded-[0.625rem]">
                   <span className="w-2 h-2 rounded-[9999px] bg-rose-500 animate-ping" />
-                  <span className="text-[11px] text-slate-300 font-semibold">ينتهي:</span>
-                  <div className="flex items-center gap-1 [font-family:var(--font-space-grotesk),Space_Grotesk,sans-serif] text-xs font-bold text-amber-300 tracking-wider" dir="ltr">
-                    <span className="bg-slate-900 px-1 py-0.5 rounded-[0.375rem] text-white">{pad(Math.floor(left / 3600))}</span>:
-                    <span className="bg-slate-900 px-1 py-0.5 rounded-[0.375rem] text-white">{pad(Math.floor((left % 3600) / 60))}</span>:
-                    <span className="bg-slate-900 px-1 py-0.5 rounded-[0.375rem] text-rose-400">{pad(left % 60)}</span>
-                  </div>
+                  <OfferCountdown start={liveOffer.startDate} end={liveOffer.endDate} variant="dark" className="text-xs" />
                 </div>
               )}
             </div>
