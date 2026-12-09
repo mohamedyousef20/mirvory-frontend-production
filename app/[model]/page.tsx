@@ -5,7 +5,7 @@ import { notFound } from "next/navigation"
 import { SITE_URL, fetchAllProducts } from "@/lib/seo"
 import { MODELS, modelBySlug } from "@/lib/seo-models"
 import { JsonLd, breadcrumbJsonLd, productJsonLd, BRAND } from "@/lib/seo-pages"
-import { kindWord, isMirrorTier } from "@/lib/product-tiers"
+import { kindWord, hasMirrorWording } from "@/lib/product-tiers"
 import { TierBlock } from "@/components/tier-label"
 import { PageShell, Card } from "@/components/stitch/PageKit"
 
@@ -91,7 +91,7 @@ export default async function ModelPage({ params }: { params: Promise<{ model: s
         </div>
       )}
 
-      {isMirrorTier(p) && (
+      {hasMirrorWording(p) && (
       <Card className="mt-5 p-5 space-y-3">
         <h2 className="text-[17px] font-extrabold text-slate-900">ميرور يعني إيه؟</h2>
         <p className="text-[14px] leading-relaxed text-slate-600">

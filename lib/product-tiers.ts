@@ -33,3 +33,10 @@ export const isMirrorTier = (p: any) => p?.tier === "mirror" || p?.tier === "pre
 export const isImportTier = (p: any) => p?.tier === "import"
 /** Word used in titles: "ميرور" / "أوريجنال" only when the tier says so, otherwise "" (no claim). */
 export const kindWord = (p: any) => (isMirrorTier(p) ? "ميرور" : isImportTier(p) ? "أوريجنال" : "")
+
+/**
+ * True when the product carries a mirror claim the owner himself wrote: either the tier he set in
+ * the admin, or "ميرور" in the product name he typed. Lets /mirror list products and product pages
+ * link to /mirror before the tier field is fillable in the admin. No mirror wording = no claim.
+ */
+export const hasMirrorWording = (p: any) => isMirrorTier(p) || /ميرور|mirror/i.test(String(p?.title || ""))

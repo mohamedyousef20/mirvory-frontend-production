@@ -2,21 +2,33 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
 import { SITE_URL, fetchAllProducts } from "@/lib/seo"
-import { isMirrorTier } from "@/lib/product-tiers"
+import { hasMirrorWording } from "@/lib/product-tiers"
 import { TierBadge } from "@/components/tier-label"
+import { MODELS } from "@/lib/seo-models"
 import { PageShell, Card } from "@/components/stitch/PageKit"
 import { WhatsAppHelpButton } from "@/components/whatsapp-help-button"
 
 export const revalidate = 3600
 
-const TITLE = "أحذية ميرور: كل الموديلات والأسعار والمقاسات | Mirvory"
+const TITLE = "كوتشي ميرور في مصر: فيتنامي ولا مستورد ولا درجة أولى؟ | Mirvory"
 const DESC =
-  "يعني إيه حذاء ميرور وإيه الفرق بينه وبين الأوريجينال؟ شرح كامل للخامة والجودة والسعر، وكل موديلات الميرور عند ميرفوري بسعرها والمقاسات المتاحة لكل لون."
+  "كوتشي ميرور في مصر: إيه الفرق بين الفيتنامي والمستورد ودرجة أولى؟ الخامة والتشطيب والسعر، وإزاي تفرّق بنفسك، وموديلات ميرفوري بأسعارها ومقاساتها، دفع عند الاستلام واستبدال 14 يوم."
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESC,
-  keywords: ["ميرور", "كوتشي ميرور", "أحذية ميرور", "سنيكرز ميرور", "الفرق بين الميرور والأصلي", "Mirror sneakers Egypt", "Mirvory"],
+  keywords: [
+    "كوتشي ميرور",
+    "كوتشي ميرور مصر",
+    "سنيكرز ميرور",
+    "كوتشي فيتنامي",
+    "كوتشي مستورد",
+    "كوتشي ميرور درجة أولى",
+    "شراء كوتشي ميرور اونلاين",
+    "الفرق بين الميرور والأصلي",
+    "Mirror sneakers Egypt",
+    "Mirvory",
+  ],
   alternates: { canonical: `${SITE_URL}/mirror` },
   openGraph: { title: TITLE, description: DESC, url: `${SITE_URL}/mirror`, type: "website", locale: "ar_EG", siteName: "Mirvory" },
   twitter: { card: "summary_large_image", title: TITLE, description: DESC },
@@ -46,9 +58,69 @@ const COMPARE: [string, string, string][] = [
   ["الاستخدام", "مناسب للاستخدام اليومي", "للي بيدور على الأصل نفسه"],
 ]
 
+// The three labels buyers search with. Described as market usage, not as a claim about our stock.
+const GRADES: { term: string; meaning: string }[] = [
+  {
+    term: "فيتنامي",
+    meaning:
+      "الكلمة دي بتتقال على الميرور المتصنع في فيتنام. ناس كتير في السوق بتفضّله على الميرور الصيني وبتعتبر خامته وتشطيبه أحسن، عشان كده سعره بيبقى أعلى في نفس الموديل.",
+  },
+  {
+    term: "مستورد",
+    meaning: "يعني الحذاء جاي من بره مصر، مش تصنيع محلي. في السوق الكلمة بتتقال على الميرور المستورد بشكل عام، من غير ما تحدد بلد التصنيع.",
+  },
+  {
+    term: "درجة أولى",
+    meaning: "أعلى درجة في الميرور: خامة وتشطيب أقرب للأصلي، وتفاصيل مضبوطة، وسعر أعلى من الميرور العادي في نفس الموديل.",
+  },
+]
+
+const CHECKS: { title: string; text: string }[] = [
+  {
+    title: "الخياطة",
+    text: "بص على الخياطة حوالين النعل وعلى الوش. الخياطة اللي ماشية في خط واحد من غير قطع علامة تشطيب أحسن، والمقطوعة أو المايلة علامة إن الحذاء استعجلوا فيه.",
+  },
+  {
+    title: "الخامة",
+    text: "الجلد أو الشبك لو ناشف ورقيق أو ريحته كيميائية قوية، مش درجة أولى. الدرجة الكويسة بتحس فيها إن الخامة طرية وشكلها مش لامع زيادة.",
+  },
+  {
+    title: "النعل",
+    text: "لوي الحذاء في إيدك: لو النعل خفيف وبيلف بسهولة زيادة عن اللزوم، مش هيقعد معاك. النعل المتماسك هو اللي بيفرق في الراحة والعمر.",
+  },
+  {
+    title: "التفاصيل والشعارات",
+    text: "الخطوط والأحرف والشعارات في الدرجة الأولى بتطلع مضبوطة ومتمركزة، مش مايلة ولا باهتة.",
+  },
+  {
+    title: "اللبس نفسه",
+    text: "جرب الحذاء وامشي خطوتين. الوزن والتوازن والإحساس جوه الحذاء بيفرقوا أكتر من أي كلمة مكتوبة على الصفحة.",
+  },
+]
+
+const FAQ: { q: string; a: string }[] = [
+  {
+    q: "الكوتشي الميرور الفيتنامي أحسن من المستورد؟",
+    a: "مش قاعدة ثابتة. الفيتنامي بيتقال على الميرور المتصنع في فيتنام، والمستورد كلمة أوسع بتشمل أي ميرور جاي من بره. اللي بيفرق فعلاً هو الخامة والتشطيب في الموديل اللي في إيدك، مش الاسم.",
+  },
+  {
+    q: "إزاي أعرف إن الموديل اللي عندكم درجة أولى؟",
+    a: "بنكتب على كل موديل اللي إحنا متأكدين منه بس. لو مفيش على الموديل إنه درجة أولى أو فيتنامي، يبقى إحنا مش بنقول كده عنه. تقدر تسألنا على واتساب عن أي موديل قبل ما تطلب.",
+  },
+  {
+    q: "الميرور بيقعد معايا قد إيه؟",
+    a: "الميرور مش حذاء الماركة الأصلية، فمش متوقع منه نفس عمر الأصلي، والفرق بيبان في الخامة والتشطيب. ولو الحذاء مش زي الوصف، عندك 14 يوم استبدال أو استرجاع.",
+  },
+  {
+    q: "أقدر أشوف الحذاء وأجرب المقاس قبل ما أدفع؟",
+    a: "أيوه. الدفع عند الاستلام، وتقدر تعاين الحذاء وتجرب المقاس مع المندوب قبل ما تدفع.",
+  },
+]
+
 export default async function MirrorPage() {
   const all = (await fetchAllProducts()) as Product[]
-  const products = all.filter((p) => p?._id && p?.title && isMirrorTier(p))
+  // Mirror claim comes from the owner himself: the tier he set, or "ميرور" in the product name he wrote.
+  const products = all.filter((p) => p?._id && p?.title && hasMirrorWording(p))
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -73,24 +145,45 @@ export default async function MirrorPage() {
     })),
   }
 
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  }
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "الرئيسية", item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "كوتشي ميرور", item: `${SITE_URL}/mirror` },
+    ],
+  }
+
   return (
     <PageShell narrow={false}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
 
       <header className="space-y-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dbeafe] px-3.5 py-1 text-[12px] font-bold text-[#004ac6]">
           <span className="material-symbols-outlined text-[16px]">verified</span>
-          شرح الميرور
+          دليل الميرور
         </span>
-        <h1 className="text-[26px] font-extrabold leading-tight text-slate-900 md:text-3xl">أحذية ميرور</h1>
+        <h1 className="text-[26px] font-extrabold leading-tight text-slate-900 md:text-3xl">كوتشي ميرور في مصر: فيتنامي، مستورد، ودرجة أولى</h1>
         <p className="text-[14px] leading-relaxed text-slate-600 md:text-[15px]">
-          هنا الشرح الكامل: يعني إيه ميرور، وإيه الفرق بينه وبين الأوريجينال في الخامة والجودة والسعر، وتحته الموديلات اللي عندنا ميرور بسعرها والمقاسات المتاحة دلوقتي.
+          لو بتدور على كوتشي ميرور في مصر، أكيد شفت نفس الكلام في كل متجر: «فيتنامي»، «مستورد»، «درجة أولى». الكلام ده بيتقال كتير وبمعاني مختلفة، عشان كده هنا هنشرح بالمصري يعني إيه ميرور، وإيه المقصود بالكلمات التلاتة دي، وإزاي تفرّق بنفسك قبل ما تشتري. وميرفوري بيقول على كل موديل اللي هو عليه بالظبط: الميرور ميرور، والأوريجنال أوريجنال.
         </p>
       </header>
 
       <Card className="mt-5">
         <div className="space-y-3 p-5 md:p-6">
-          <h2 className="text-[17px] font-extrabold text-slate-900">يعني إيه ميرور؟</h2>
+          <h2 className="text-[17px] font-extrabold text-slate-900">يعني إيه كوتشي ميرور؟</h2>
           <p className="text-sm leading-relaxed text-slate-600">
             الميرور (Mirror) حذاء بنفس تصميم وشكل الماركة الأصلية، لكنه مش مصنوع بواسطة الماركة نفسها. يعني الشكل واللون والتفاصيل الخارجية قريبة جدًا من الأصلي، والسعر أقل بكتير.
           </p>
@@ -101,8 +194,42 @@ export default async function MirrorPage() {
       </Card>
 
       <Card className="mt-4">
+        <div className="space-y-3 p-5 md:p-6">
+          <h2 className="text-[17px] font-extrabold text-slate-900">الفيتنامي والمستورد ودرجة أولى: إيه الفرق؟</h2>
+          <p className="text-sm leading-relaxed text-slate-600">
+            التلات كلمات دول مش درجات رسمية من الماركة، ولا مقياس متفق عليه. دي كلمات السوق، وكل متجر بيستخدمها بطريقته. ده اللي بتتقال عليه عادة:
+          </p>
+          <dl className="space-y-3">
+            {GRADES.map((g) => (
+              <div key={g.term} className="rounded-2xl border border-slate-100 bg-[#f7f9fb] p-4">
+                <dt className="text-[14px] font-extrabold text-slate-900">{g.term}</dt>
+                <dd className="mt-1 text-[13px] leading-relaxed text-slate-600">{g.meaning}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-sm leading-relaxed text-slate-600">
+            عشان الأسماء دي مش مقياس، إحنا في ميرفوري بنكتب على كل موديل اللي إحنا متأكدين منه بس. مفيش موديل بنكتب عليه «فيتنامي» أو «درجة أولى» غير لما نكون عارفينها فعلاً، واللي مش متأكدين منه بنسيبه من غير كلام.
+          </p>
+        </div>
+      </Card>
+
+      <Card className="mt-4">
+        <div className="space-y-3 p-5 md:p-6">
+          <h2 className="text-[17px] font-extrabold text-slate-900">إزاي تعرف إن الكوتشي الميرور درجة أولى؟ 5 حاجات تبص عليها</h2>
+          <ul className="space-y-2.5">
+            {CHECKS.map((c) => (
+              <li key={c.title} className="text-sm leading-relaxed text-slate-600">
+                <span className="font-bold text-slate-800">{c.title}: </span>
+                {c.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Card>
+
+      <Card className="mt-4">
         <div className="space-y-4 p-5 md:p-6">
-          <h2 className="text-[17px] font-extrabold text-slate-900">الفرق بين الميرور والأوريجينال</h2>
+          <h2 className="text-[17px] font-extrabold text-slate-900">الفرق بين الميرور والأوريجنال</h2>
           <div className="overflow-hidden rounded-2xl border border-slate-100">
             <table className="w-full text-right text-[13px]">
               <thead className="bg-[#f7f9fb] text-[12px] font-bold text-slate-500">
@@ -125,6 +252,18 @@ export default async function MirrorPage() {
           </div>
           <p className="text-[12px] leading-relaxed text-slate-500">
             باختصار: لو مهم عندك إن الحذاء يكون من الماركة نفسها، الميرور مش هو ده. لو مهم عندك الشكل والسعر والاستخدام اليومي، الميرور بيوفرلك فرق كبير في السعر.
+          </p>
+        </div>
+      </Card>
+
+      <Card className="mt-4">
+        <div className="space-y-3 p-5 md:p-6">
+          <h2 className="text-[17px] font-extrabold text-slate-900">أسعار كوتشي ميرور في مصر</h2>
+          <p className="text-sm leading-relaxed text-slate-600">
+            سعر الميرور في السوق بيتحرك بين حوالي ألف جنيه للميرور البسيط، وفوق الـ2,000 جنيه للميرور بدرجة أعلى في نفس الموديل. اللي بيفرق في السعر: الخامة، التشطيب، صعوبة الموديل، والكمية المتاحة.
+          </p>
+          <p className="text-sm leading-relaxed text-slate-600">
+            إحنا في ميرفوري ماشيين على قاعدة واحدة: جودة بسعر معقول. مش بننزل لأرخص حاجة في السوق، ومش بنبيع بأغلى سعر. موديلات الميرور اللي عندنا دلوقتي بين 1,200 و2,000 جنيه، والسعر والمقاسات بيتحدثوا من مخزون الموقع.
           </p>
         </div>
       </Card>
@@ -198,6 +337,19 @@ export default async function MirrorPage() {
             })}
           </div>
         )}
+
+        <div className="mt-4">
+          <p className="mb-2 text-[13px] font-bold text-slate-700">الموديلات بالتفصيل:</p>
+          <ul className="flex flex-wrap gap-2">
+            {MODELS.map((m) => (
+              <li key={m.slug}>
+                <Link href={`/${m.slug}`} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-[13px] font-bold text-slate-700">
+                  كوتشي {m.nameAr} ({m.nameEn})
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <Card className="mt-6">
@@ -213,6 +365,20 @@ export default async function MirrorPage() {
             <span className="text-slate-300">|</span>
             <Link href="/faq" className="text-[12px] font-bold text-[#004ac6]">الأسئلة الشائعة</Link>
           </div>
+        </div>
+      </Card>
+
+      <Card className="mt-4">
+        <div className="space-y-4 p-5 md:p-6">
+          <h2 className="text-[17px] font-extrabold text-slate-900">أسئلة سريعة عن الميرور</h2>
+          <dl className="space-y-3">
+            {FAQ.map((f) => (
+              <div key={f.q}>
+                <dt className="text-[14px] font-extrabold text-slate-900">{f.q}</dt>
+                <dd className="mt-1 text-sm leading-relaxed text-slate-600">{f.a}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </Card>
 
