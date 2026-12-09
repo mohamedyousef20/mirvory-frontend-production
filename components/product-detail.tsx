@@ -185,15 +185,18 @@ interface RelatedProduct {
   ratings: { average: number; count: number }
 }
 
-const ProductDetail = ({ productId }: { productId: string }) => {
+const ProductDetail = ({ productId, initialProduct }: { productId: string; initialProduct?: Product | null }) => {
   const { language } = useLanguage()
   const { user, cookiesReady } = useAuth()
   const isLoggedIn = Boolean(user)
   const router = useRouter()
 
-  const [product, setProduct] = useState<Product | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [mainImage, setMainImage] = useState('')
+  const [product, setProduct] = useState<Product | null>(initialProduct ?? null)
+  // With server-provided data the page renders its content in the HTML instead of a loader.
+  const [isLoading, setIsLoading] = useState(!initialProduct)
+  const [mainImage, setMainImage] = useState(
+    initialProduct ? (getDefaultColor(initialProduct)?.image || getProductImage(initialProduct)) : ''
+  )
 
   const [selectedColor, setSelectedColor] = useState<string>('')
   const [selectedSize, setSelectedSize] = useState<string>('')

@@ -1,10 +1,10 @@
 import Link from "next/link"
-import { isMirrorTier } from "@/lib/product-tiers"
+import { hasMirrorWording } from "@/lib/product-tiers"
 
 /** Strip on product pages that points to the mirror explainer (/mirror). Server-safe, no hooks. */
 export function MirrorNote({ product, className = "" }: { product: any; className?: string }) {
-  // Only for products the owner marked mirror / mirror premium; never asserted for the whole catalog.
-  if (!isMirrorTier(product)) return null
+  // Only for products whose mirror claim is the owner's own (admin tier or the name he wrote); never for the whole catalog.
+  if (!hasMirrorWording(product)) return null
   return (
     <Link
       href="/mirror"

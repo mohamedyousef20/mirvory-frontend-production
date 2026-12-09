@@ -45,7 +45,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         </>
       )}
       <main className="flex-1">
-        <ProductDetail productId={id} />
+        <ProductDetail productId={id} initialProduct={p as any} />
         <SideAds placement="product" />
         <RelatedProducts productId={id} />
       </main>
