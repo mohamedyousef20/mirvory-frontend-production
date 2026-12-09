@@ -22,7 +22,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const price = p.discountedPrice ?? p.price
   const url = `${SITE_URL}/products/${id}`
   const kw = kindWord(p)
-  const title = `${kw && !String(p.title).includes(kw) ? `${p.title} ${kw}` : p.title} | Mirvory`
+  // Put the tier word before a trailing "(English model)" so the name reads the same way as the rest of the catalogue.
+  const withKind = (name: string, word: string) => {
+    if (!word || name.includes(word)) return name
+    const m = name.match(/^(.*?)\s*(\([^()]*\))\s*$/)
+    return m ? `${m[1]} ${word} ${m[2]}` : `${name} ${word}`
+  }
+  const title = `${withKind(String(p.title), kw)} | Mirvory`
   return {
     title,
     description: desc2 || undefined,
