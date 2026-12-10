@@ -8,6 +8,16 @@ const cols: { title: string; links: [string, string][] }[] = [
   { title: "مساعدة", links: [["الأسئلة الشائعة", "/faq"], ["دليل المقاسات", "/size-guide"], ["تتبع طلباتي", "/orders"], ["اطلب منتجك", "/request-product"]] },
   { title: "السياسات", links: [["سياسة الاستبدال والاسترجاع", "/return-policy"], ["الشروط والأحكام", "/terms"], ["الخصوصية", "/privacy"]] },
 ]
+// Sitewide links to the model pages: every page passes them a little of its weight,
+// which is what lets a model page rank for its own model name.
+const modelLinks: [string, string][] = [
+  ["إير فورس", "/air-force"],
+  ["نيو بالانس 9060", "/new-balance-9060"],
+  ["أسيكس جيل إن واي سي", "/asics-gel-nyc"],
+  ["ديور", "/dior"],
+  ["نايكي مايند", "/nike-mind"],
+  ["نيوميريس", "/numeris"],
+]
 const trust: [string, string, string][] = [
   ["verified_user", "ضمان استبدال 14 يوم", "استبدال أو استرجاع بسهولة"],
   ["visibility", "معاينة قبل الدفع", "جرّب المقاس مع المندوب"],
@@ -58,7 +68,13 @@ export function StitchFooter() {
               </nav>
             ))}
           </div>
-          <div className="relative z-10 mt-5 pt-4 border-t border-slate-700/60 flex flex-col md:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
+          <div className="relative z-10 mt-5 pt-4 border-t border-slate-700/60 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] text-slate-400">
+            <span className="font-bold text-slate-300">الموديلات:</span>
+            {modelLinks.map(([l, h]) => (
+              <Link key={h} href={h} className="hover:text-white transition-colors">{l}</Link>
+            ))}
+          </div>
+          <div className="relative z-10 mt-3 pt-3 border-t border-slate-700/60 flex flex-col md:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
             <span>© {new Date().getFullYear()} Mirvory. جميع الحقوق محفوظة.</span>
             <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px] text-emerald-400">lock</span>دفع آمن ومعاملات مشفرة، والدفع عند الاستلام متاح</span>
           </div>

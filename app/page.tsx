@@ -12,6 +12,7 @@ import { ShoppingBag } from "lucide-react"
 import { HomeOffersCountdown } from "@/components/home-offers-countdown"
 import { HomePromoBanners } from "@/components/home-promo-banners"
 import { buildMetadata, PAGE_SEO } from "@/lib/seo-pages"
+import { CatalogIndex } from "@/components/seo/CatalogIndex"
 import StitchHome from "@/components/stitch/StitchHome"
 import DesktopHome from "@/components/stitch/DesktopHome"
 
@@ -40,6 +41,11 @@ export default async function Home() {
     <h1 className="sr-only">كوتشي رجالي في مصر: ميرور وأوريجنال (Mirror & Original)</h1>
     <div className="md:hidden"><StitchHome /></div>
     <DesktopHome />
+    {/* Server-rendered product and model-page links: the home sections above load their
+        products in the browser, so this is the only product markup a crawler sees here. */}
+    <div className="mx-auto max-w-7xl">
+      <CatalogIndex />
+    </div>
     {/* Legacy desktop home kept below but hidden: delete this block once the Stitch desktop home is approved. */}
     <div className="hidden min-h-screen flex-col">
       <main className="flex-1">
