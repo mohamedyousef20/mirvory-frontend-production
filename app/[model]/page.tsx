@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
 import { notFound } from "next/navigation"
-import { SITE_URL, fetchAllProducts } from "@/lib/seo"
+import { SITE_URL, fetchAllProducts, fetchShippingSettings } from "@/lib/seo"
 import { MODELS, modelBySlug } from "@/lib/seo-models"
 import { JsonLd, breadcrumbJsonLd, productJsonLd, BRAND } from "@/lib/seo-pages"
 import { kindWord, hasMirrorWording } from "@/lib/product-tiers"
@@ -21,9 +21,9 @@ const egp = (n: number) => new Intl.NumberFormat("en-US", { maximumFractionDigit
 async function load(slug: string) {
   const m = modelBySlug(slug)
   if (!m) return null
-  const all = await fetchAllProducts()
+  const [all, shipping] = await Promise.all([fetchAllProducts(), fetchShippingSettings()])
   const product = all.find((p: any) => p?._id && m.match.test(String(p.title || "")))
-  return { m, product }
+  return { m, product, shipping }
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ model: string }> }): Promise<Metadata> {
@@ -51,7 +51,7 @@ export default async function ModelPage({ params }: { params: Promise<{ model: s
   const { model } = await params
   const d = await load(model)
   if (!d || !d.product) notFound()
-  const { m, product: p } = d
+  const { m, product: p, shipping } = d
   const price = p.discountedPrice ?? p.price
   const colors: any[] = Array.isArray(p.colors) ? p.colors : []
   const colorNames = colors.map((c) => c?.name).filter(Boolean)
@@ -65,7 +65,7 @@ export default async function ModelPage({ params }: { params: Promise<{ model: s
 
   return (
     <PageShell narrow={false}>
-      <JsonLd data={productJsonLd({ ...p, title: `${name} رجالي (${m.nameEn})` }, `/products/${p._id}`)} />
+      <JsonLd data={productJsonLd({ ...p, title: `${name} رجالي (${m.nameEn})` }, `/products/${p._id}`, shipping)} />
       <JsonLd data={breadcrumbJsonLd([{ name: "الرئيسية", path: "/" }, { name: "كل الكوتشيات", path: "/products" }, { name, path }])} />
 
       <header className="space-y-2">

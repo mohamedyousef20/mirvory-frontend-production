@@ -87,7 +87,7 @@ export const organizationJsonLd = {
       url: SITE_URL,
       logo: `${SITE_URL}/Mirvory-logo.png`,
       contactPoint: [
-        { "@type": "ContactPoint", contactType: "customer support", email: "support.mirvory@gmail.com", telephone: "+201060167568", areaServed: "EG", availableLanguage: ["ar"] },
+        { "@type": "ContactPoint", contactType: "customer support", email: "support.mirvory@gmail.com", telephone: "+201555681495", areaServed: "EG", availableLanguage: ["ar"] },
       ],
     },
     {
@@ -114,7 +114,45 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
   }
 }
 
-export function productJsonLd(p: any, urlPath: string) {
+export type ShippingInfo = { fee: number; freeMinimum: number; freeEnabled: boolean } | null
+
+// Shipping and return terms for the Offer. Read from the store's own settings and policy
+// constants so the schema cannot drift from what the checkout and the return page say.
+export function offerTerms(shipping: ShippingInfo) {
+  const terms: Record<string, unknown> = {
+    hasMerchantReturnPolicy: {
+      "@type": "MerchantReturnPolicy",
+      applicableCountry: "EG",
+      returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+      merchantReturnDays: 14,
+      returnMethod: "https://schema.org/ReturnByMail",
+    },
+  }
+  if (shipping) {
+    const base = {
+      "@type": "OfferShippingDetails",
+      shippingDestination: { "@type": "DefinedRegion", addressCountry: "EG" },
+      deliveryTime: {
+        "@type": "ShippingDeliveryTime",
+        handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+        transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 5, unitCode: "DAY" },
+      },
+    }
+    const list: Record<string, unknown>[] = []
+    if (shipping.freeEnabled && shipping.freeMinimum > 0) {
+      list.push({
+        ...base,
+        shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "EGP" },
+        eligibleTransactionVolume: { "@type": "PriceSpecification", minPrice: shipping.freeMinimum, priceCurrency: "EGP" },
+      })
+    }
+    list.push({ ...base, shippingRate: { "@type": "MonetaryAmount", value: shipping.fee, currency: "EGP" } })
+    terms.shippingDetails = list
+  }
+  return terms
+}
+
+export function productJsonLd(p: any, urlPath: string, shipping: ShippingInfo = null) {
   const price = Math.round(p.discountedPrice ?? p.price ?? 0)
   const colors: any[] = Array.isArray(p.colors) ? p.colors : []
   const images = Array.from(new Set([p.image, ...colors.map((c) => c?.image)].filter(Boolean)))
@@ -135,6 +173,7 @@ export function productJsonLd(p: any, urlPath: string) {
       price,
       availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
+      ...offerTerms(shipping),
     },
   }
 }

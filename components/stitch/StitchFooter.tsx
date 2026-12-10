@@ -8,6 +8,16 @@ const cols: { title: string; links: [string, string][] }[] = [
   { title: "مساعدة", links: [["الأسئلة الشائعة", "/faq"], ["دليل المقاسات", "/size-guide"], ["تتبع طلباتي", "/orders"], ["اطلب منتجك", "/request-product"]] },
   { title: "السياسات", links: [["سياسة الاستبدال والاسترجاع", "/return-policy"], ["الشروط والأحكام", "/terms"], ["الخصوصية", "/privacy"]] },
 ]
+// Sitewide links to the model pages: every page passes them a little of its weight,
+// which is what lets a model page rank for its own model name.
+const modelLinks: [string, string][] = [
+  ["إير فورس", "/air-force"],
+  ["نيو بالانس 9060", "/new-balance-9060"],
+  ["أسيكس جيل إن واي سي", "/asics-gel-nyc"],
+  ["ديور", "/dior"],
+  ["نايكي مايند", "/nike-mind"],
+  ["نيوميريس", "/numeris"],
+]
 const trust: [string, string, string][] = [
   ["verified_user", "ضمان استبدال 14 يوم", "استبدال أو استرجاع بسهولة"],
   ["visibility", "معاينة قبل الدفع", "جرّب المقاس مع المندوب"],
@@ -45,7 +55,7 @@ export function StitchFooter() {
               <p className="text-xs text-slate-300 leading-relaxed">متجر سنيكرز في مصر. معاينة وتجربة المقاس قبل الدفع، وتوصيل لكل المحافظات.</p>
               <ul className="flex flex-col gap-2 text-xs text-slate-300 mt-1">
                 <li className="flex items-center gap-2"><span className="material-symbols-outlined text-[16px] text-blue-400">location_on</span>فيصل، الجيزة، مصر</li>
-                <li><a href="tel:+201060167568" className="flex items-center gap-2 hover:text-white"><span className="material-symbols-outlined text-[16px] text-blue-400">call</span><span dir="ltr">+20 106 016 7568</span></a></li>
+                <li><a href="tel:+201555681495" className="flex items-center gap-2 hover:text-white"><span className="material-symbols-outlined text-[16px] text-blue-400">call</span><span dir="ltr">+20 155 568 1495</span></a></li>
                 <li><a href="mailto:support.mirvory@gmail.com" className="flex items-center gap-2 hover:text-white"><span className="material-symbols-outlined text-[16px] text-blue-400">mail</span>support.mirvory@gmail.com</a></li>
               </ul>
             </div>
@@ -58,7 +68,13 @@ export function StitchFooter() {
               </nav>
             ))}
           </div>
-          <div className="relative z-10 mt-5 pt-4 border-t border-slate-700/60 flex flex-col md:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
+          <div className="relative z-10 mt-5 pt-4 border-t border-slate-700/60 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] text-slate-400">
+            <span className="font-bold text-slate-300">الموديلات:</span>
+            {modelLinks.map(([l, h]) => (
+              <Link key={h} href={h} className="hover:text-white transition-colors">{l}</Link>
+            ))}
+          </div>
+          <div className="relative z-10 mt-3 pt-3 border-t border-slate-700/60 flex flex-col md:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
             <span>© {new Date().getFullYear()} Mirvory. جميع الحقوق محفوظة.</span>
             <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px] text-emerald-400">lock</span>دفع آمن ومعاملات مشفرة، والدفع عند الاستلام متاح</span>
           </div>

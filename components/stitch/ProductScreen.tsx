@@ -372,7 +372,9 @@ export function ProductMobileInner(p: ProductMobileProps) {
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="[font-family:var(--font-space-grotesk),Space_Grotesk,var(--font-cairo),Cairo,sans-serif] text-[18px] leading-[26px] tracking-[-0.01em] font-[600] font-bold text-[#191c1e]">تقييمات وآراء العملاء</h3>
-                <span className="[font-family:var(--font-space-grotesk),Space_Grotesk,var(--font-cairo),Cairo,sans-serif] text-[10px] leading-[14px] tracking-[0.06em] font-[700] text-[#004ac6] font-bold bg-[#dae2fd]/60 px-2 py-0.5 rounded-[9999px]">{count} تقييم</span>
+                {count > 0 && (
+                  <span className="[font-family:var(--font-space-grotesk),Space_Grotesk,var(--font-cairo),Cairo,sans-serif] text-[10px] leading-[14px] tracking-[0.06em] font-[700] text-[#004ac6] font-bold bg-[#dae2fd]/60 px-2 py-0.5 rounded-[9999px]">{count} تقييم</span>
+                )}
               </div>
             </div>
             <button onClick={p.onWriteReview} className="px-3 py-1.5 rounded-[0.75rem] border border-[#004ac6]/30 text-[#004ac6] [font-family:var(--font-space-grotesk),Space_Grotesk,var(--font-cairo),Cairo,sans-serif] text-[10px] leading-[14px] tracking-[0.06em] font-[700] font-bold flex items-center gap-1 hover:bg-[#dae2fd]/40 active:scale-95 transition-all">
