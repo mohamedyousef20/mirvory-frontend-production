@@ -5,7 +5,7 @@ import { Mail, MessageCircle, ChevronLeft } from "lucide-react"
 import { PageShell } from "@/components/stitch/PageKit"
 
 const contacts = [
-  { label: "واتساب", note: "أسرع طريقة، بنرد في نفس اليوم", href: "https://wa.me/201060167568", value: "+201060167568", Icon: MessageCircle, tone: "bg-emerald-50 text-emerald-600" },
+  { label: "واتساب", note: "أسرع طريقة، بنرد في نفس اليوم", href: "https://wa.me/201555681495", value: "+201555681495", Icon: MessageCircle, tone: "bg-emerald-50 text-emerald-600" },
   { label: "البريد الإلكتروني", note: "للاستفسارات والشكاوى", href: "mailto:support.mirvory@gmail.com", value: "support.mirvory@gmail.com", Icon: Mail, tone: "bg-[#dbeafe] text-[#004ac6]" },
 ]
 

@@ -55,7 +55,7 @@ export function StitchFooter() {
               <p className="text-xs text-slate-300 leading-relaxed">متجر سنيكرز في مصر. معاينة وتجربة المقاس قبل الدفع، وتوصيل لكل المحافظات.</p>
               <ul className="flex flex-col gap-2 text-xs text-slate-300 mt-1">
                 <li className="flex items-center gap-2"><span className="material-symbols-outlined text-[16px] text-blue-400">location_on</span>فيصل، الجيزة، مصر</li>
-                <li><a href="tel:+201060167568" className="flex items-center gap-2 hover:text-white"><span className="material-symbols-outlined text-[16px] text-blue-400">call</span><span dir="ltr">+20 106 016 7568</span></a></li>
+                <li><a href="tel:+201555681495" className="flex items-center gap-2 hover:text-white"><span className="material-symbols-outlined text-[16px] text-blue-400">call</span><span dir="ltr">+20 155 568 1495</span></a></li>
                 <li><a href="mailto:support.mirvory@gmail.com" className="flex items-center gap-2 hover:text-white"><span className="material-symbols-outlined text-[16px] text-blue-400">mail</span>support.mirvory@gmail.com</a></li>
               </ul>
             </div>

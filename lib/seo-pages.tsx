@@ -87,7 +87,7 @@ export const organizationJsonLd = {
       url: SITE_URL,
       logo: `${SITE_URL}/Mirvory-logo.png`,
       contactPoint: [
-        { "@type": "ContactPoint", contactType: "customer support", email: "support.mirvory@gmail.com", telephone: "+201060167568", areaServed: "EG", availableLanguage: ["ar"] },
+        { "@type": "ContactPoint", contactType: "customer support", email: "support.mirvory@gmail.com", telephone: "+201555681495", areaServed: "EG", availableLanguage: ["ar"] },
       ],
     },
     {
