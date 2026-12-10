@@ -32,13 +32,6 @@ export const TRUST_ITEMS: TrustItem[] = [
     textEn: "Request a return or exchange from your order page.",
   },
   {
-    icon: "authentic",
-    title: "بائعون موثوقون",
-    titleEn: "Trusted sellers",
-    text: "منتجات من بائعين موثوقين على المنصة.",
-    textEn: "Products from trusted sellers on the platform.",
-  },
-  {
     icon: "cod",
     title: "الدفع عند الاستلام",
     titleEn: "Cash on delivery",
