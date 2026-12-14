@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { apiServices } from "@/lib/api";
 import { useLanguage } from "@/components/language-provider";
-import { Loader2, Trash2, Search, Filter } from "lucide-react";
+import { Loader2, Trash2, Search, MessageCircle } from "lucide-react";
 import PaginationControls from "@/components/pagination-controls";
 import { toast } from "sonner";
 import Image from "next/image";
@@ -12,11 +12,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
+import { buildRequestWhatsAppUrl, requestCustomerName, requestProductName } from "@/lib/request-whatsapp";
 
 interface ProductRequest {
   _id: string;
   phone: string;
-  size: string;
+  size?: string;
+  color?: string;
+  brand?: string;
+  productName?: string;
+  quantity?: number;
+  maxBudget?: number;
+  notes?: string;
   imageUrl?: string;
   status: "pending" | "contacted" | "sourcing" | "available" | "completed" | "rejected";
   adminNotes?: string;
@@ -29,6 +36,7 @@ interface ProductRequest {
   };
   guestName?: string;
   guestEmail?: string;
+  product?: { _id?: string; title?: string; imageUrl?: string } | null;
 }
 
 export function ProductRequestsTab() {
@@ -183,6 +191,15 @@ export function ProductRequestsTab() {
     delete: isArabic ? "حذف" : "Delete",
     noRequests: isArabic ? "لا توجد طلبات" : "No requests found",
     loading: isArabic ? "جاري التحميل..." : "Loading...",
+    product: isArabic ? "المنتج المطلوب" : "Requested product",
+    brand: isArabic ? "الماركة" : "Brand",
+    color: isArabic ? "اللون" : "Colour",
+    quantity: isArabic ? "الكمية" : "Quantity",
+    budget: isArabic ? "الميزانية" : "Budget",
+    requestNotes: isArabic ? "ملاحظات العميل" : "Customer notes",
+    whatsapp: isArabic ? "رد واتساب" : "Reply on WhatsApp",
+    whatsappHint: isArabic ? "رسالة جاهزة فيها تفاصيل الطلب وحالة «جاري البحث» — بتفتح في واتساب وانت اللي بتبعت" : "Opens WhatsApp with the text ready; you press send",
+    whatsappNoPhone: isArabic ? "مفيش رقم صالح في الطلب، فمش ممكن يفتح واتساب" : "This request has no valid WhatsApp number",
   };
 
   return (
@@ -246,35 +263,32 @@ export function ProductRequestsTab() {
           {requests.map((request) => {
             // Ensure status is never empty - fallback to 'pending' if invalid
             const safeStatus = request.status && request.status.trim() !== "" ? request.status : "pending";
-            
+            const customerName = requestCustomerName(request);
+            const productName = requestProductName(request);
+            const image = request.imageUrl || request.product?.imageUrl || "/placeholder.jpg";
+            const whatsappUrl = buildRequestWhatsAppUrl(request);
+
             return (
-              <Card key={request._id} className="overflow-hidden">
-                <CardContent className="p-4 space-y-3">
+              <Card key={request._id} className="overflow-hidden flex flex-col">
+                <CardContent className="p-4 space-y-3 flex flex-col flex-1">
                   {/* Image */}
                   <div className="relative h-48 w-full rounded-lg overflow-hidden bg-muted">
                     <Image
-                      src={request.imageUrl || "/placeholder-image.png"}
-                      alt="Product"
+                      src={image}
+                      alt={productName || "Product"}
                       fill
                       className="object-cover"
                     />
                   </div>
 
-                  {/* Customer Info */}
+                  {/* Requested product */}
                   <div className="space-y-1">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <p className="text-sm font-medium">
-                          {request.user
-                            ? `${request.user.firstName} ${request.user.lastName}`
-                            : request.guestName || copy.customer}
+                    <div className="flex justify-between items-start gap-2">
+                      <div className="min-w-0">
+                        <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{copy.product}</p>
+                        <p className="text-sm font-bold leading-snug break-words">
+                          {productName || (isArabic ? "بدون اسم منتج" : "No product name")}
                         </p>
-                        {request.user?.email && (
-                          <p className="text-xs text-muted-foreground">{request.user.email}</p>
-                        )}
-                        {request.guestEmail && (
-                          <p className="text-xs text-muted-foreground">{request.guestEmail}</p>
-                        )}
                       </div>
                       <Badge className={getStatusClass(safeStatus)}>
                         {getStatusLabel(safeStatus)}
@@ -282,22 +296,90 @@ export function ProductRequestsTab() {
                     </div>
                   </div>
 
-                  {/* Details */}
+                  {/* Product details */}
                   <div className="space-y-1 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">{copy.phone}:</span>
-                      <span className="font-medium">{request.phone}</span>
-                    </div>
-                    <div className="flex justify-between">
+                    {request.brand && (
+                      <div className="flex justify-between gap-2">
+                        <span className="text-muted-foreground">{copy.brand}:</span>
+                        <span className="font-medium">{request.brand}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between gap-2">
                       <span className="text-muted-foreground">{copy.size}:</span>
-                      <span className="font-medium">{request.size}</span>
+                      <span className="font-medium">{request.size || "—"}</span>
                     </div>
-                    <div className="flex justify-between">
+                    <div className="flex justify-between gap-2">
+                      <span className="text-muted-foreground">{copy.color}:</span>
+                      <span className="font-medium">{request.color || "—"}</span>
+                    </div>
+                    {typeof request.quantity === "number" && request.quantity > 1 && (
+                      <div className="flex justify-between gap-2">
+                        <span className="text-muted-foreground">{copy.quantity}:</span>
+                        <span className="font-medium">{request.quantity}</span>
+                      </div>
+                    )}
+                    {typeof request.maxBudget === "number" && request.maxBudget > 0 && (
+                      <div className="flex justify-between gap-2">
+                        <span className="text-muted-foreground">{copy.budget}:</span>
+                        <span className="font-medium">{request.maxBudget.toLocaleString()} {isArabic ? "ج.م" : "EGP"}</span>
+                      </div>
+                    )}
+                    {request.notes && (
+                      <div className="pt-1">
+                        <p className="text-muted-foreground">{copy.requestNotes}:</p>
+                        <p className="font-medium whitespace-pre-line break-words">{request.notes}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Customer */}
+                  <div className="space-y-1 text-sm border-t pt-2">
+                    <div className="flex justify-between gap-2">
+                      <span className="text-muted-foreground">{copy.customer}:</span>
+                      <span className="font-medium truncate">{customerName || "—"}</span>
+                    </div>
+                    {(request.user?.email || request.guestEmail) && (
+                      <div className="flex justify-between gap-2">
+                        <span className="text-muted-foreground">{isArabic ? "الإيميل" : "Email"}:</span>
+                        <span className="font-medium truncate">{request.user?.email || request.guestEmail}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between gap-2">
+                      <span className="text-muted-foreground">{copy.phone}:</span>
+                      <span className="font-medium" dir="ltr">{request.phone}</span>
+                    </div>
+                    <div className="flex justify-between gap-2">
                       <span className="text-muted-foreground">{copy.date}:</span>
                       <span className="font-medium">
                         {new Date(request.createdAt).toLocaleDateString(isArabic ? "ar-EG" : "en-US")}
                       </span>
                     </div>
+                  </div>
+
+                  {/* WhatsApp reply: opens the chat with the text ready, nothing is sent from here */}
+                  <div className="space-y-1 pt-1">
+                    {whatsappUrl ? (
+                      <Button asChild size="sm" className="w-full bg-[#25D366] hover:bg-[#1ebe5a] text-white">
+                        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                          <MessageCircle className="h-4 w-4 mr-2" />
+                          {copy.whatsapp}
+                        </a>
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        disabled
+                        aria-disabled="true"
+                        title={copy.whatsappNoPhone}
+                        className="w-full bg-muted text-muted-foreground hover:bg-muted border border-dashed"
+                      >
+                        <MessageCircle className="h-4 w-4 mr-2" />
+                        {copy.whatsapp}
+                      </Button>
+                    )}
+                    <p className="text-[11px] text-muted-foreground leading-snug">
+                      {whatsappUrl ? copy.whatsappHint : copy.whatsappNoPhone}
+                    </p>
                   </div>
 
                   {/* Status Change */}
@@ -321,7 +403,7 @@ export function ProductRequestsTab() {
                   <Button
                     variant="destructive"
                     size="sm"
-                    className="w-full"
+                    className="w-full mt-auto"
                     onClick={() => handleDelete(request._id)}
                   >
                     <Trash2 className="h-4 w-4 mr-2" />
