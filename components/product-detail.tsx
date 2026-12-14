@@ -197,11 +197,15 @@ const ProductDetail = ({ productId, initialProduct }: { productId: string; initi
   const [mainImage, setMainImage] = useState(
     initialProduct ? (getDefaultColor(initialProduct)?.image || getProductImage(initialProduct)) : ''
   )
-
-  const [selectedColor, setSelectedColor] = useState<string>('')
+  // The server already sent this product, so the first color is chosen from the start
+  // and the HTML carries the sizes and price instead of an empty shell.
+  const initialColorValue = initialProduct ? (getDefaultColor(initialProduct)?.value || '') : ''
+  const [selectedColor, setSelectedColor] = useState<string>(initialColorValue)
   const [selectedSize, setSelectedSize] = useState<string>('')
   const [selectedSizes, setSelectedSizes] = useState<string[]>([''])
-  const [selectedColors, setSelectedColors] = useState<string[]>([''])
+  const [selectedColors, setSelectedColors] = useState<string[]>(initialColorValue ? [initialColorValue] : [''])
+  // Which product the server data has already been applied for.
+  const appliedServerIdRef = useRef<string | null>(initialProduct?._id ? String(initialProduct._id) : null)
 
   const [quantity, setQuantity] = useState(1)
   const [relatedProducts, setRelatedProducts] = useState<RelatedProduct[]>([])
@@ -237,6 +241,26 @@ const ProductDetail = ({ productId, initialProduct }: { productId: string; initi
     return activeSizes.find(s => s.size === selectedSize)?.quantity ?? 0
   }, [selectedSize, activeSizes])
 
+  // Server data arrives as a prop. Apply it whenever it is for a product the page is not
+  // already showing, so a client-side move between products never waits on a refetch.
+  useEffect(() => {
+    if (!initialProduct?._id) return
+    const sid = String(initialProduct._id)
+    if (appliedServerIdRef.current === sid) return
+    appliedServerIdRef.current = sid
+    const pd = initialProduct as Product
+    const firstColor = getDefaultColor(pd)
+    setProduct(pd)
+    setMainImage(firstColor?.image || getProductImage(pd))
+    setSelectedColor(firstColor?.value || '')
+    setSelectedColors([firstColor?.value || ''])
+    setSelectedSize('')
+    setSelectedSizes([''])
+    setQuantity(1)
+    setError(null)
+    setIsLoading(false)
+  }, [initialProduct])
+
   const handleReload = useCallback(() => {
     setIsLoading(true)
     setProduct(null)
@@ -245,6 +269,13 @@ const ProductDetail = ({ productId, initialProduct }: { productId: string; initi
 
   useEffect(() => {
     const fetchProduct = async () => {
+      // The HTML already carries this product. Refetching it here is what put the loading
+      // screen back on screen for the length of the request, so only load the related items.
+      if (appliedServerIdRef.current === productId) {
+        const categoryId = initialProduct?.category?._id
+        if (categoryId) fetchRelatedProducts(String(categoryId))
+        return
+      }
       try {
         setIsLoading(true)
         setError(null)
@@ -296,7 +327,7 @@ const ProductDetail = ({ productId, initialProduct }: { productId: string; initi
     }
 
     if (productId) fetchProduct()
-  }, [productId, language])
+  }, [productId, language, initialProduct])
 
   useEffect(() => {
     const checkFavorite = async () => {
@@ -678,12 +709,14 @@ const ProductDetail = ({ productId, initialProduct }: { productId: string; initi
         <div className="space-y-5">
           <div>
             <h1 className="text-2xl font-bold leading-snug">{product.title}</h1>
-            <div className="flex items-center gap-2 mt-1">
-              <RatingStars rating={product.ratings?.average || 0} />
-              <span className="text-sm text-muted-foreground">
-                ({product?.ratings?.count || 0} {language === "ar" ? "تقييم" : "reviews"})
-              </span>
-            </div>
+            {(product.ratings?.count || 0) > 0 && (
+              <div className="flex items-center gap-2 mt-1">
+                <RatingStars rating={product.ratings?.average || 0} />
+                <span className="text-sm text-muted-foreground">
+                  ({product.ratings?.count} {language === "ar" ? "تقييم" : "reviews"})
+                </span>
+              </div>
+            )}
           </div>
 
           <div>

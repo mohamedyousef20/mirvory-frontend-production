@@ -113,8 +113,8 @@ export function SiteFooter() {
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="h-5 w-5 text-muted-foreground" />
-                <a href="tel:+201060167568" className="text-muted-foreground hover:text-[#1a4fba] transition-colors">
-                  +20 106 016 7568
+                <a href="tel:+201555681495" className="text-muted-foreground hover:text-[#1a4fba] transition-colors">
+                  +20 155 568 1495
                 </a>
               </li>
               <li className="flex items-center gap-2">

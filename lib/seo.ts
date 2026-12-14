@@ -28,6 +28,32 @@ export async function fetchAllProducts(): Promise<any[]> {
   return out
 }
 
+// Same product read as fetchProduct, but it tells a missing product apart from an API problem:
+// ok = the API answered, so a null product means the id really does not exist.
+export async function fetchProductStrict(id: string): Promise<{ ok: boolean; product: any | null }> {
+  try {
+    const res = await fetch(`${API}/api/products/${encodeURIComponent(id)}`, { next: { revalidate: 3600 } })
+    // The backend answers 404 for an id that does not exist: that is a definite miss, not an outage.
+    if (res.status === 404) return { ok: true, product: null }
+    if (!res.ok) return { ok: false, product: null }
+    const d = await res.json().catch(() => null)
+    return { ok: true, product: d?.product ?? d?.data ?? null }
+  } catch {
+    return { ok: false, product: null }
+  }
+}
+
+// Public shipping settings, so the product schema shows the real fee instead of a hardcoded one.
+export async function fetchShippingSettings(): Promise<{ fee: number; freeMinimum: number; freeEnabled: boolean } | null> {
+  const d = await getJson("/api/shipping-settings")
+  if (!d) return null
+  return {
+    fee: Number(d.shippingFee) || 0,
+    freeMinimum: Number(d.freeShippingMinimum) || 0,
+    freeEnabled: Boolean(d.freeShippingEnabled),
+  }
+}
+
 export async function fetchCategories(): Promise<any[]> {
   const d = await getJson(`/api/categories`)
   return Array.isArray(d) ? d : d?.data ?? d?.categories ?? []

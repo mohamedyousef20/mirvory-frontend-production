@@ -53,7 +53,7 @@ function HelpDesktop() {
         <p className="mb-4 text-[14px] font-bold text-slate-800">لسه محتاج مساعدة؟ فريق الدعم معاك.</p>
         <div className="flex flex-col justify-center gap-2.5 sm:flex-row">
           <button onClick={() => router.push("/contact")} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#004ac6] px-6 text-[14px] font-bold text-white"><Mail className="h-4 w-4" />صفحة التواصل</button>
-          <button onClick={() => window.open("https://wa.me/201060167568", "_blank")} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 px-6 text-[14px] font-bold text-slate-700"><MessageCircle className="h-4 w-4" />واتساب مباشر</button>
+          <button onClick={() => window.open("https://wa.me/201555681495", "_blank")} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 px-6 text-[14px] font-bold text-slate-700"><MessageCircle className="h-4 w-4" />واتساب مباشر</button>
         </div>
       </div>
     </PageShell>
