@@ -1059,7 +1059,9 @@ export default function EditProductPage() {
 
             <section className="grid gap-4 rounded-lg border p-4 md:grid-cols-2">
               <h3 className="font-bold md:col-span-2">{ar ? 'الموافقة والعائد والمراجعة' : 'Approval, payout and review'}</h3>
-              <label className="text-sm">{ar ? 'عائد البائع بالجنيه (المبلغ لكل قطعة، مش نسبة %)' : 'Seller payout per item (EGP, not %)'}<Input type="number" min="0" step="0.01" name="sellerPercentage" value={newProduct.sellerPercentage} onChange={handleInputChange} /></label>
+              <label className="text-sm">{ar ? 'عائد البائع بالجنيه (المبلغ لكل قطعة، مش نسبة %)' : 'Seller payout per item (EGP, not %)'}{/* step="any": the stored payout is computed from the price and can carry more than two decimals
+                (the 9060 sits at 1725.504), and a 0.01 step made the browser reject the whole form. */}
+              <Input type="number" min="0" step="any" name="sellerPercentage" value={newProduct.sellerPercentage} onChange={handleInputChange} /></label>
               <label className="flex gap-2 items-center"><input type="checkbox" checked={newProduct.isApproved} onChange={e => setNewProduct(prev => ({ ...prev, isApproved: e.target.checked, status: e.target.checked ? 'available' : 'pending' }))} />{ar ? 'موافق عليه ومنشور' : 'Approved and published'}</label>
               <label className="text-sm md:col-span-2">{ar ? 'سبب الرفض / ملاحظة المراجعة' : 'Rejection / review reason'}<Textarea name="rejectionReason" value={newProduct.rejectionReason} onChange={handleInputChange} /></label>
               <label className="flex gap-2 items-center"><input type="checkbox" checked={newProduct.needsStockReview} onChange={e => setNewProduct(prev => ({ ...prev, needsStockReview: e.target.checked }))} />{ar ? 'يحتاج مراجعة المخزون' : 'Needs stock review'}</label>

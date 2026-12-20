@@ -4,6 +4,7 @@ import Image from "next/image"
 import { notFound } from "next/navigation"
 import { SITE_URL, fetchAllProducts, fetchShippingSettings } from "@/lib/seo"
 import { MODELS, modelBySlug } from "@/lib/seo-models"
+import { brandOfModel } from "@/lib/brand-pages"
 import { JsonLd, breadcrumbJsonLd, productJsonLd, BRAND } from "@/lib/seo-pages"
 import { kindWord, hasMirrorWording } from "@/lib/product-tiers"
 import { TierBlock } from "@/components/tier-label"
@@ -105,6 +106,14 @@ export default async function ModelPage({ params }: { params: Promise<{ model: s
         <Link href={`/products/${p._id}`} className="inline-flex h-12 items-center rounded-[0.875rem] bg-[#004ac6] px-8 text-sm font-extrabold text-white">اطلب {name} دلوقتي</Link>
         <Link href="/size-guide" className="inline-flex h-12 items-center rounded-[0.875rem] border border-slate-200 bg-white px-6 text-sm font-bold text-slate-800">جدول المقاسات</Link>
       </div>
+
+      {brandOfModel(m.slug) && (
+        <p className="mt-6 text-[13px] text-slate-600">
+          <Link href={`/brand/${brandOfModel(m.slug)!.slug}`} className="font-bold text-[#004ac6]">
+            كل موديلات {brandOfModel(m.slug)!.nameAr} ({brandOfModel(m.slug)!.nameEn})
+          </Link>
+        </p>
+      )}
 
       <section className="mt-8">
         <h2 className="mb-3 text-[17px] font-extrabold text-slate-900">موديلات تانية</h2>
