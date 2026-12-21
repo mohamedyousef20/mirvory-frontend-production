@@ -18,6 +18,6 @@ export const trackUrl = (token: string) => `${typeof window !== "undefined" ? wi
 /** wa.me link that opens WhatsApp to the customer's own number with the confirmation text ready to send. */
 export function whatsappToSelf(phone: string, orderNumber: string | undefined, token: string) {
   const digits = phone.replace(/\D/g, "").replace(/^0/, "20")
-  const text = `تم تأكيد طلبك من MIRVORY ✅${orderNumber ? `\nرقم الطلب: ${orderNumber}` : ""}\nتابع طلبك من هنا:\n${trackUrl(token)}`
+  const text = `تم تأكيد طلبك من MIRVORY ✅${orderNumber ? `\nرقم الطلب: \u2066${orderNumber}\u2069` : ""}\nتابع طلبك من هنا:\n${trackUrl(token)}`
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`
 }

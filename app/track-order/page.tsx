@@ -59,7 +59,7 @@ export default function TrackOrderPage() {
   useEffect(() => { setSaved(listGuestOrders()) }, []);
 
   const lookup = async () => {
-    if (!lkPhone.trim() || !lkNum.trim()) { toast.error('اكتب رقم الموبايل ورقم الطلب'); return; }
+    if (!lkPhone.trim() && !lkNum.trim()) { toast.error('اكتب رقم الطلب أو رقم الموبايل'); return; }
     setLoading(true); setError('');
     try {
       const r = await fetch(`${BACKEND_URL}/api/guest-orders/lookup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: lkPhone.trim(), orderNumber: lkNum.trim() }) });
@@ -145,7 +145,7 @@ export default function TrackOrderPage() {
               {saved.map((o) => (
                 <div key={o.token} className="flex items-center gap-2 rounded-xl bg-slate-50 p-3">
                   <button className="flex-1 text-right" onClick={() => { setToken(o.token); handleTrack(o.token) }}>
-                    <span className="font-bold text-sm">{o.orderNumber ? `طلب #${o.orderNumber}` : 'طلب'}</span>
+                    <span className="font-bold text-sm">{o.orderNumber ? <>طلب <bdi dir="ltr">#{o.orderNumber}</bdi></> : 'طلب'}</span>
                     <span className="block text-xs text-slate-500">{new Date(o.at).toLocaleDateString('ar-EG')}</span>
                   </button>
                   <button className="text-xs text-slate-400" onClick={() => { removeGuestOrder(o.token); setSaved(listGuestOrders()) }}>حذف</button>
@@ -159,8 +159,9 @@ export default function TrackOrderPage() {
           <details className="bg-white rounded-[1.25rem] border border-slate-100 p-5 mb-6">
             <summary className="font-bold text-slate-800 cursor-pointer">ضيعت الرمز؟ دور بالموبايل ورقم الطلب</summary>
             <div className="mt-4 space-y-3">
-              <Input value={lkPhone} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLkPhone(e.target.value)} placeholder="رقم الموبايل اللي استخدمته في الطلب" className="h-12 rounded-xl bg-slate-50" dir="ltr" />
-              <Input value={lkNum} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLkNum(e.target.value)} placeholder="رقم الطلب (من رسالة التأكيد)" className="h-12 rounded-xl bg-slate-50" dir="ltr" />
+              <Input value={lkPhone} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLkPhone(e.target.value)} placeholder="رقم الموبايل اللي استخدمته في الطلب" className="h-12 rounded-xl bg-slate-50" dir="ltr" inputMode="tel" />
+              <Input value={lkNum} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLkNum(e.target.value)} placeholder="261220-001-6619" className="h-12 rounded-xl bg-slate-50" dir="ltr" />
+              <p className="text-xs leading-5 text-slate-500">رقم الطلب شكله كده: <bdi dir="ltr">261220-001-6619</bdi>، والموبايل هو اللي استخدمته وقت الطلب. ينفع تكتب واحد فيهم بس.</p>
               <Button onClick={lookup} disabled={loading} className="w-full h-12 rounded-xl bg-[#004ac6] text-white">دور على طلبي</Button>
             </div>
           </details>
@@ -181,7 +182,8 @@ export default function TrackOrderPage() {
               <div>
                 <p className="text-sm text-gray-500">مرحباً، {guestName}</p>
                 {order.orderNumber && (
-                  <h2 className="text-xl font-bold">طلب رقم #{order.orderNumber}</h2>
+                  {/* LTR isolate: inside the RTL page "261220-001-6619" otherwise renders as "6619-001-261220" */}
+                  <h2 className="text-xl font-bold">طلب رقم <bdi dir="ltr">#{order.orderNumber}</bdi></h2>
                 )}
               </div>
               <div className={`flex items-center gap-2 font-semibold ${status.color}`}>

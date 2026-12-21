@@ -93,7 +93,7 @@ export function TrackingMobile() {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-m3-headline-md text-m3-headline-md text-m3-on-surface truncate">{sh?.waybillNumber ? `بوليصة #${sh.waybillNumber}` : `طلب #${orderNo}`}</span>
+                    <span className="font-m3-headline-md text-m3-headline-md text-m3-on-surface truncate">{sh?.waybillNumber ? <>بوليصة <bdi dir="ltr">#{sh.waybillNumber}</bdi></> : <>طلب <bdi dir="ltr">#{orderNo}</bdi></>}</span>
                     {sh?.waybillNumber && (
                       <button aria-label="نسخ رقم البوليصة" onClick={() => copy(sh.waybillNumber!)} className="text-m3-on-surface-variant hover:text-m3-primary p-1">
                         <span className="material-symbols-outlined text-[16px]">content_copy</span>
