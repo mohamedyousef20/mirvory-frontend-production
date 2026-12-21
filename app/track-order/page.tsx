@@ -181,8 +181,8 @@ export default function TrackOrderPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">مرحباً، {guestName}</p>
+                {/* LTR isolate: inside the RTL page "261220-001-6619" otherwise renders as "6619-001-261220" */}
                 {order.orderNumber && (
-                  {/* LTR isolate: inside the RTL page "261220-001-6619" otherwise renders as "6619-001-261220" */}
                   <h2 className="text-xl font-bold">طلب رقم <bdi dir="ltr">#{order.orderNumber}</bdi></h2>
                 )}
               </div>
