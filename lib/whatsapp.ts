@@ -116,7 +116,8 @@ export function buildOrderConfirmationMessage(order: any): string {
         .join("\n\n");
 
     const address = getOrderAddress(order);
-    const orderRef = order.orderNumber || order._id?.slice(0, 8) || "";
+    // Isolated so the number never renders reversed inside the RTL sentence (261220-001-6619 -> 6619-001-261220).
+    const orderRef = `\u2066${order.orderNumber || order._id?.slice(0, 8) || ""}\u2069`;
 
     return `السلام عليكم ورحمة الله وبركاته،
 

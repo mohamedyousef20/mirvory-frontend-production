@@ -281,7 +281,7 @@ function GuestCheckoutInner() {
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900">تم تأكيد طلبك 🎉</h1>
           {orderNumber && (
-            <p className="text-gray-600">رقم الطلب: <span className="font-mono font-bold">{orderNumber}</span></p>
+            <p className="text-gray-600">رقم الطلب: <bdi dir="ltr" className="font-mono font-bold">{orderNumber}</bdi></p>
           )}
           {form.paymentMethod !== 'cash' && orderNumber && (
             <div className="space-y-3 text-start">
