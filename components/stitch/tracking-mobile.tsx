@@ -54,7 +54,7 @@ export function TrackingMobile() {
   const done = sorted.filter((o) => o.deliveryStatus === "delivered" && o._id !== active?._id)
   const sh: Shipment | null = active?.shipment && hasShipmentData(active.shipment) ? active.shipment : null
   const events = sh ? cleanEvents(sh.events).map((e) => ({ status: e.kind, title: e.title, description: "", station: e.city, occurredAt: e.at })) : []
-  const agentPhone = "" // courier phone numbers are not shown to customers
+  const agentPhone = sh?.courierAgent?.phone || ""
   const agentWa = normalizeEgyptianPhone(agentPhone)
   const item = active?.items?.[0]
   const orderNo = active ? active.orderNumber || active._id.slice(-6).toUpperCase() : ""
