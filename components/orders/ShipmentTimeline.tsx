@@ -39,6 +39,13 @@ export function ShipmentTimeline({ shipment, orderNumber, deliveryStatus, create
             {shipment?.waybillNumber && <button onClick={copy} className="flex items-center gap-1 font-bold" dir="ltr">#{shipment.waybillNumber}<span className={`${ic} text-[14px]`}>content_copy</span></button>}
           </div>
         )}
+        {shipment?.currentStation && (
+          <div className="mt-2 flex items-center gap-1.5 rounded-xl bg-white/15 px-3 py-2 text-xs">
+            <span className={`${ic} text-[16px]`}>location_on</span>
+            <span className="opacity-85">المحطة الحالية</span>
+            <span className="font-bold">{shipment.currentStation}</span>
+          </div>
+        )}
       </div>
 
       {(shipment?.courierAgent?.name || shipment?.courierAgent?.phone) && deliveryStatus !== "delivered" && deliveryStatus !== "cancelled" && (
