@@ -85,12 +85,12 @@ export function ConciergeMobile() {
             مش لاقي منتج أحلامك في مصر؟ <span className="text-[#2563eb]">إحنا هنجيبهولك</span> لحد باب بيتك 📦✈️
           </h1>
           <p className="text-[14px] leading-[22px] tracking-[0em] font-[400] [font-family:var(--font-jakarta),Plus_Jakarta_Sans,var(--font-cairo),Cairo,sans-serif] text-[#434655] mt-2.5 leading-relaxed">
-            سواء كان إصدار نادر، لون مخصص، أو مقاس مش متوفر في السوق المصري؛ فريق ميرفوري يوفرهولك مع المعاينة قبل الدفع وضمان الاستبدال خلال 3 أيام.
+            سواء كان إصدار نادر، لون مخصص، أو مقاس مش متوفر في السوق المصري؛ فريق ميرفوري يوفرهولك مع المعاينة بالفيديو قبل الشحن، وبتدفع ٣٠٪ من قيمة المنتج مقدمًا والباقي عند الاستلام.
           </p>
           <div className="grid grid-cols-3 gap-2 mt-4">
             {[
-              ["verified_user", "ضمان استبدال 3 أيام", "استبدال سريع"],
-              ["payments", "معاينة قبل الدفع", "الدفع عند الاستلام"],
+              ["videocam", "فحص قبل الشحن", "فيديو تفصيلي للمعاينة"],
+              ["payments", "دفع ٣٠٪ مقدمًا", "والباقي عند الاستلام"],
               ["flight_takeoff", "شحن آمن سريع", "من الخارج لباب بيتك"],
             ].map(([i, a, b]) => (
               <div key={a} className="flex flex-col items-center justify-center p-3 rounded-[0.75rem] bg-[#f2f4f6] text-center">
@@ -192,8 +192,8 @@ export function ConciergeMobile() {
           <div className="space-y-3">
             {[
               ["١", "ابعت الطلب والتفاصيل", "خلال 24 ساعة", "ارسل صورة المنتج أو كود الموديل، وسيقوم فريق المشتريات بالبحث والرد عليك بالسعر الإجمالي وتاريخ الوصول التقريبي."],
-              ["٢", "فحص ومعاينة بالفيديو", "ضمان استبدال 3 أيام","يتم فحص المنتج وتصويره، مع إرسال فيديو تفصيلي للمعاينة والموافقة قبل الشحن."],
-              ["٣", "شحن لحد باب بيتك والمعاينة", "الدفع عند الاستلام", "المندوب يوصلك لحد باب البيت، تفتح البوكس، تقيس الكوتشي، وتتأكد من كل تفصيلة براحتك قبل ما تدفع."],
+              ["٢", "فحص ومعاينة بالفيديو", "قبل الشحن","يتم فحص المنتج وتصويره، مع إرسال فيديو تفصيلي للمعاينة والموافقة قبل الشحن."],
+              ["٣", "شحن لحد باب بيتك والمعاينة", "٣٠٪ مقدمًا", "المندوب يوصلك لحد باب البيت، تفتح البوكس، تقيس الكوتشي، وتتأكد من كل تفصيلة براحتك قبل ما تدفع الباقي."],
             ].map(([n, t, tag, d], i) => (
               <div key={n} className="flex items-start gap-3.5 p-4 rounded-2xl bg-[#ffffff] shadow-sm">
                 <div className={`w-10 h-10 rounded-[0.75rem] flex items-center justify-center font-bold text-[14px] leading-[20px] tracking-[0.02em] font-[600] shrink-0 ${i === 0 ? "bg-[#004ac6] text-[#ffffff]" : "bg-[#eceef0] text-[#191c1e]"}`}>{n}</div>
@@ -209,25 +209,7 @@ export function ConciergeMobile() {
           </div>
         </section>
 
-        <section className="px-[1rem] pt-2 pb-6">
-          <div className="bg-[#f2f4f6] rounded-2xl p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="material-symbols-outlined text-[#004ac6] text-[20px]">shield</span>
-              <h4 className="text-[14px] leading-[20px] tracking-[0.02em] font-[600] [font-family:var(--font-space-grotesk),Space_Grotesk,var(--font-cairo),Cairo,sans-serif] text-[#191c1e] font-bold">ضمانات ميرفوري لخدمة الكونسيرج</h4>
-            </div>
-            <div className="space-y-2 text-[12px] leading-[18px] tracking-[0.01em] font-[400] [font-family:var(--font-jakarta),Plus_Jakarta_Sans,var(--font-cairo),Cairo,sans-serif] text-[#434655]">
-              <div className="flex items-start gap-2">
-                <span className="material-symbols-outlined text-[#004ac6] text-[18px] shrink-0 mt-0.5">check_circle</span>
-                <p><strong className="text-[#191c1e] font-semibold">رفض الاستلام بدون مصاريف:</strong> لو المنتج فيه أي اختلاف عن المواصفات المطلوبة أو به أي عيب، لك الحق في رفض الاستلام.</p>
               </div>
-              <div className="flex items-start gap-2">
-                <span className="material-symbols-outlined text-[#004ac6] text-[18px] shrink-0 mt-0.5">check_circle</span>
-                <p><strong className="text-[#191c1e] font-semibold">ضمان الاستبدال:</strong> استبدال خلال 3 أيام.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
 
       <div className="fixed bottom-16 inset-x-0 z-40 bg-[#ffffff]/90 backdrop-blur-xl px-[1rem] py-3 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
         <div className="flex items-center justify-between gap-3 max-w-lg mx-auto">
