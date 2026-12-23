@@ -300,8 +300,8 @@ export default function StitchHome() {
           </div>
           <div className="mt-3 pt-3 border-t border-slate-700/60 flex items-center justify-between gap-2 relative z-10">
             <div className="flex items-center gap-3 text-[11px] text-slate-300">
-              <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px] text-emerald-400">verified_user</span>ضمان استرجاع 14 يوم</span>
-              <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px] text-blue-400">bolt</span>تسعير فوري</span>
+              <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px] text-emerald-400">payments</span>دفع ٣٠٪ مقدمًا</span>
+              <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px] text-blue-400">visibility</span>معاينة قبل الدفع</span>
             </div>
             <Link href="/request-product" className="h-9 px-4 rounded-[0.875rem] bg-white text-slate-950 text-xs font-extrabold flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform">
               <span className="material-symbols-outlined text-[16px]">photo_camera</span>
