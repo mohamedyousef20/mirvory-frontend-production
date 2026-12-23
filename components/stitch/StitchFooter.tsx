@@ -26,12 +26,17 @@ const trust: [string, string, string][] = [
 
 export function StitchFooter() {
   const pathname = usePathname() || "/"
+  // The unavailable-product (concierge) flow is exchange-only, so its page must not carry the
+  // storewide "exchange or refund within 14 days" line. Every other page keeps it unchanged.
+  const trustItems: [string, string, string][] = pathname.startsWith("/request-product")
+    ? [["verified_user", "ضمان استبدال 3 أيام", "استبدال خلال 3 أيام"], trust[1], trust[2]]
+    : trust
   if (["/admin", "/vendor", "/auth", "/checkout", "/guest-checkout", "/verifyEmail"].some((x) => pathname.startsWith(x))) return null
   return (
     <footer dir="rtl" className="bg-[#f8fafc] font-[Cairo,sans-serif] px-[1rem] pt-[1.5rem] pb-[1.5rem] md:px-[2rem] md:pb-[2.25rem]">
       <div className="mx-auto max-w-6xl flex flex-col gap-[1.5rem]">
         <div className={`grid grid-cols-1 md:grid-cols-3 gap-[0.75rem] ${pathname === "/" ? "hidden" : ""}`}>
-          {trust.map(([icon, t, d]) => (
+          {trustItems.map(([icon, t, d]) => (
             <div key={icon} className="flex items-center gap-3 p-3 rounded-[1.25rem] bg-white border border-slate-100 shadow-sm">
               <span className="w-10 h-10 rounded-[0.875rem] bg-blue-100 text-[#004ac6] flex items-center justify-center shrink-0">
                 <span className="material-symbols-outlined text-[22px]">{icon}</span>
