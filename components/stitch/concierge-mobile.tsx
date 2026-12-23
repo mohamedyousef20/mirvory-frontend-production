@@ -87,16 +87,20 @@ export function ConciergeMobile() {
           <p className="text-[14px] leading-[22px] tracking-[0em] font-[400] [font-family:var(--font-jakarta),Plus_Jakarta_Sans,var(--font-cairo),Cairo,sans-serif] text-[#434655] mt-2.5 leading-relaxed">
             سواء كان إصدار نادر، لون مخصص، أو مقاس مش متوفر في السوق المصري؛ فريق ميرفوري يوفرهولك مع المعاينة بالفيديو قبل الشحن، وبتدفع ٣٠٪ من قيمة المنتج مقدمًا والباقي عند الاستلام.
           </p>
+          <p className="mt-2 text-[12px] leading-[18px] font-[700] [font-family:var(--font-jakarta),Plus_Jakarta_Sans,var(--font-cairo),Cairo,sans-serif] text-[#b42318]">
+            الدفع المقدم ٣٠٪ غير قابل للاسترداد
+          </p>
           <div className="grid grid-cols-3 gap-2 mt-4">
             {[
               ["videocam", "فحص قبل الشحن", "فيديو تفصيلي للمعاينة"],
-              ["payments", "دفع ٣٠٪ مقدمًا", "والباقي عند الاستلام"],
+              ["payments", "دفع ٣٠٪ مقدمًا", "والباقي عند الاستلام", "غير قابل للاسترداد"],
               ["flight_takeoff", "شحن آمن سريع", "من الخارج لباب بيتك"],
-            ].map(([i, a, b]) => (
+            ].map(([i, a, b, c]) => (
               <div key={a} className="flex flex-col items-center justify-center p-3 rounded-[0.75rem] bg-[#f2f4f6] text-center">
                 <span className="material-symbols-outlined text-[#004ac6] text-[22px] mb-1">{i}</span>
                 <span className="text-[12px] leading-[16px] tracking-[0.04em] font-[600] [font-family:var(--font-space-grotesk),Space_Grotesk,var(--font-cairo),Cairo,sans-serif] text-[#191c1e] font-bold">{a}</span>
                 <span className="text-[11px] text-[#434655]">{b}</span>
+                {c ? <span className="text-[10px] leading-[14px] font-[700] text-[#b42318] mt-0.5">{c}</span> : null}
               </div>
             ))}
           </div>
@@ -193,7 +197,7 @@ export function ConciergeMobile() {
             {[
               ["١", "ابعت الطلب والتفاصيل", "خلال 24 ساعة", "ارسل صورة المنتج أو كود الموديل، وسيقوم فريق المشتريات بالبحث والرد عليك بالسعر الإجمالي وتاريخ الوصول التقريبي."],
               ["٢", "فحص ومعاينة بالفيديو", "قبل الشحن","يتم فحص المنتج وتصويره، مع إرسال فيديو تفصيلي للمعاينة والموافقة قبل الشحن."],
-              ["٣", "شحن لحد باب بيتك والمعاينة", "٣٠٪ مقدمًا", "المندوب يوصلك لحد باب البيت، تفتح البوكس، تقيس الكوتشي، وتتأكد من كل تفصيلة براحتك قبل ما تدفع الباقي."],
+              ["٣", "شحن لحد باب بيتك والمعاينة", "٣٠٪ مقدمًا", "المندوب يوصلك لحد باب البيت، تفتح البوكس، تقيس الكوتشي، وتتأكد من كل تفصيلة براحتك قبل ما تدفع الباقي. الدفع المقدم ٣٠٪ غير قابل للاسترداد."],
             ].map(([n, t, tag, d], i) => (
               <div key={n} className="flex items-start gap-3.5 p-4 rounded-2xl bg-[#ffffff] shadow-sm">
                 <div className={`w-10 h-10 rounded-[0.75rem] flex items-center justify-center font-bold text-[14px] leading-[20px] tracking-[0.02em] font-[600] shrink-0 ${i === 0 ? "bg-[#004ac6] text-[#ffffff]" : "bg-[#eceef0] text-[#191c1e]"}`}>{n}</div>
