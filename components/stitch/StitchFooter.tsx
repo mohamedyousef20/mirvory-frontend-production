@@ -29,7 +29,7 @@ export function StitchFooter() {
   // The unavailable-product (concierge) flow is exchange-only, so its page must not carry the
   // storewide "exchange or refund within 14 days" line. Every other page keeps it unchanged.
   const trustItems: [string, string, string][] = pathname.startsWith("/request-product")
-    ? [["verified_user", "ضمان استبدال 3 أيام", "استبدال خلال 3 أيام"], trust[1], trust[2]]
+    ? [["payments", "دفع ٣٠٪ مقدمًا", "والباقي عند الاستلام"], trust[1], trust[2]]
     : trust
   if (["/admin", "/vendor", "/auth", "/checkout", "/guest-checkout", "/verifyEmail"].some((x) => pathname.startsWith(x))) return null
   return (
