@@ -90,7 +90,7 @@ export function ConciergeMobile() {
           <div className="grid grid-cols-3 gap-2 mt-4">
             {[
               ["verified_user", "ضمان استبدال 3 أيام", "استبدال سريع"],
-              ["payments", "معاينة قبل الدفع", "بدون مقدم للطلب"],
+              ["payments", "معاينة قبل الدفع", "الدفع عند الاستلام"],
               ["flight_takeoff", "شحن آمن سريع", "من الخارج لباب بيتك"],
             ].map(([i, a, b]) => (
               <div key={a} className="flex flex-col items-center justify-center p-3 rounded-[0.75rem] bg-[#f2f4f6] text-center">
