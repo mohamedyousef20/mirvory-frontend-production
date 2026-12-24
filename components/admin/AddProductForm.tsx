@@ -224,6 +224,7 @@ export default function AddProductForm({ onClose }: AddProductFormProps) {
     brand: '',
     tier: '',
     tierNote: '',
+    store: 'mirvory',
     colors: [] as Color[],
     isFeatured: false,
     status: 'available' as 'available' | 'pending',
@@ -334,6 +335,10 @@ export default function AddProductForm({ onClose }: AddProductFormProps) {
 
     tier: Joi.string().valid('', 'mirror', 'premium', 'import').allow('').default(''),
     tierNote: Joi.string().trim().max(200).allow('').default(''),
+
+    // Which storefront this product belongs to. Defaults to Mirvory so every
+    // existing admin flow creates Mirvory products exactly as before.
+    store: Joi.string().valid('mirvory', 'se7en', 'av').default('mirvory'),
 
     // v5: sizes are managed per-color — no flat global sizes
 
@@ -917,6 +922,9 @@ export default function AddProductForm({ onClose }: AddProductFormProps) {
 
         tierNote:
           newProduct.tierNote,
+
+        store:
+          newProduct.store || 'mirvory',
 
         colors:
           newProduct.colors,
@@ -1604,6 +1612,63 @@ export default function AddProductForm({ onClose }: AddProductFormProps) {
           </div>
 
           {/* =====================================================
+              STORE
+          ====================================================== */}
+
+          <div>
+
+            <Label htmlFor="store">
+              {language === 'ar'
+                ? 'المتجر'
+                : 'Store'}
+            </Label>
+
+            <Select
+              value={
+                newProduct.store || 'mirvory'
+              }
+              onValueChange={(
+                value:
+                  | 'mirvory'
+                  | 'se7en'
+                  | 'av'
+              ) =>
+                handleSelectChange(
+                  'store',
+                  value
+                )
+              }
+            >
+
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+
+              <SelectContent>
+
+                <SelectItem value="mirvory">
+                  {language === 'ar'
+                    ? 'ميرفوري'
+                    : 'Mirvory'}
+                </SelectItem>
+
+                <SelectItem value="se7en">
+                  {language === 'ar'
+                    ? 'سفن'
+                    : 'SE7EN'}
+                </SelectItem>
+
+                <SelectItem value="av">
+                  AV
+                </SelectItem>
+
+              </SelectContent>
+
+            </Select>
+
+          </div>
+
+          {/* =====================================================
               STATUS
           ====================================================== */}
 
@@ -1734,3 +1799,4 @@ export default function AddProductForm({ onClose }: AddProductFormProps) {
     </Card>
   );
 }
+ 
