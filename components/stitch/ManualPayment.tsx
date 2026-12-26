@@ -42,11 +42,14 @@ export function ManualPaymentCard({ method, amount }: { method: ManualMethod; am
       <p className="text-[14px] font-extrabold text-slate-900">
         {method === "instapay" ? "الدفع عبر إنستا باي" : `الدفع عبر ${info.wallet.provider}`}
       </p>
-      <ol className="space-y-1 text-[12.5px] leading-6 text-slate-600">
-        <li>١. حوّل {amount ? <b className="text-slate-900">{Math.round(amount).toLocaleString("en-US")} ج.م</b> : "إجمالي الطلب"} {method === "instapay" ? "من تطبيق إنستا باي" : "من المحفظة"}.</li>
-        <li>٢. بعد تأكيد الطلب، ارفع صورة إيصال التحويل من صفحة الطلب.</li>
-        <li>٣. بنراجع التحويل ونأكد الدفع، وتشوف الحالة في صفحة الطلب.</li>
+      <ol className="space-y-1.5 text-[12.5px] leading-6 text-slate-600">
+        <li>١. افتح {method === "instapay" ? "تطبيق إنستا باي" : `تطبيق ${info.wallet.provider}`} واختار «تحويل».</li>
+        <li>٢. حوّل {amount ? <b className="text-slate-900">{Math.round(amount).toLocaleString("en-US")} ج.م</b> : "إجمالي الطلب"} {method === "instapay" ? "على عنوان الدفع اللي تحت" : "على الرقم اللي تحت"} بالظبط.</li>
+        <li>٣. خد سكرين شوت لإيصال التحويل من التطبيق.</li>
+        <li>٤. ارفع صورة الإيصال من صفحة الطلب (أو صفحة تتبع الطلب) عشان نأكد الدفع.</li>
+        <li>٥. بنراجع التحويل ونأكد الدفع، وتشوف الحالة في صفحة الطلب.</li>
       </ol>
+      <p className="rounded-xl bg-emerald-50 px-3 py-2 text-[12px] font-bold text-emerald-800">الدفع أونلاين عليه خصم 5% على المنتجات (مش على الشحن).</p>
       {method === "instapay" ? (
         <>
           <a
