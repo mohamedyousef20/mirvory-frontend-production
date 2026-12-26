@@ -1,6 +1,6 @@
 "use client"
 
-import { PREPAID_DISCOUNT, prepaidDiscountFor } from "@/lib/prepaid"
+import { PREPAID_DISCOUNT_PERCENT, prepaidDiscountFor } from "@/lib/prepaid"
 import { ManualPaymentCard } from "@/components/stitch/ManualPayment"
 import { zoneFor } from "@/lib/delivery-times"
 import { track } from "@/lib/track"
@@ -674,6 +674,7 @@ function CheckoutInner() {
                                             <Banknote className={`w-12 h-12${paymentMethod === 'cash' ? 'text-[#1a4fba]' : 'text-slate-400'}`} />
                                             <div>
                                                 <p className="font-bold text-sm text-slate-800">{isAr ? "الدفع عند الاستلام" : "Cash on Delivery"}</p>
+                                                <p className="text-xs font-bold text-emerald-700">{isAr ? `ادفع أونلاين بإنستا باي أو فودافون كاش واوفّر ${PREPAID_DISCOUNT_PERCENT}%` : `Pay online by InstaPay or Vodafone Cash and save ${PREPAID_DISCOUNT_PERCENT}%`}</p>
                                             </div>
                                         </Label>
 
@@ -682,7 +683,7 @@ function CheckoutInner() {
                                             <div>
                                                 <p className="font-bold text-sm text-slate-800">{isAr ? "إنستا باي" : "InstaPay"}</p>
                                                 <p className="text-xs text-slate-500">{isAr ? "تحويل ورفع الإيصال" : "Transfer and upload the receipt"}</p>
-                                                <p className="text-xs font-bold text-emerald-700">{isAr ? `وفّر ${PREPAID_DISCOUNT} ج.م مع الدفع المسبق` : `Save EGP ${PREPAID_DISCOUNT} when you prepay`}</p>
+                                                <p className="text-xs font-bold text-emerald-700">{isAr ? `وفّر ${PREPAID_DISCOUNT_PERCENT}% على المنتجات` : `Save ${PREPAID_DISCOUNT_PERCENT}% on products`}</p>
                                             </div>
                                         </Label>
                                         <Label className={`flex items-center gap-3 p-4 border rounded-xl cursor-pointer transition-all ${paymentMethod === 'wallet' ? 'border-[#1a4fba] bg-blue-50/50 ring-1 ring-[#1a4fba]' : 'border-slate-200 hover:border-[#1a4fba]'}`}>
@@ -690,7 +691,7 @@ function CheckoutInner() {
                                             <div>
                                                 <p className="font-bold text-sm text-slate-800">{isAr ? "فودافون كاش" : "Vodafone Cash"}</p>
                                                 <p className="text-xs text-slate-500">{isAr ? "تحويل ورفع الإيصال" : "Transfer and upload the receipt"}</p>
-                                                <p className="text-xs font-bold text-emerald-700">{isAr ? `وفّر ${PREPAID_DISCOUNT} ج.م مع الدفع المسبق` : `Save EGP ${PREPAID_DISCOUNT} when you prepay`}</p>
+                                                <p className="text-xs font-bold text-emerald-700">{isAr ? `وفّر ${PREPAID_DISCOUNT_PERCENT}% على المنتجات` : `Save ${PREPAID_DISCOUNT_PERCENT}% on products`}</p>
                                             </div>
                                         </Label>
                                     </RadioGroup>
@@ -821,7 +822,7 @@ function CheckoutInner() {
 
                                 {prepaidDiscount > 0 && (
                                     <div className="flex justify-between items-center mb-3">
-                                        <p className="text-blue-100 font-medium">{isAr ? "خصم الدفع المسبق" : "Prepaid discount"}</p>
+                                        <p className="text-blue-100 font-medium">{isAr ? "خصم الدفع أونلاين (5%)" : "Online payment discount (5%)"}</p>
                                         <p className="font-bold">-ج.م{prepaidDiscount.toFixed(2)}</p>
                                     </div>
                                 )}
