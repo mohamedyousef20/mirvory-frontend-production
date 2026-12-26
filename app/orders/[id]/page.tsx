@@ -744,6 +744,19 @@ export default function OrderDetailsPage() {
 
                                     </div>}
 
+                                    {Number((order as any).prepaidDiscount) > 0 && <div className="flex justify-between text-green-600">
+
+                                        <span>
+                                            خصم الدفع أونلاين (5%)
+                                        </span>
+
+                                        <span className="font-medium">
+                                            -{(order as any).prepaidDiscount}{" "}
+                                            ج.م
+                                        </span>
+
+                                    </div>}
+
                                     <div className="flex justify-between text-muted-foreground">
 
                                         <span>
