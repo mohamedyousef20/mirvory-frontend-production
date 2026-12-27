@@ -5,7 +5,7 @@ import { StitchProductCard } from "./StitchProductCard"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { OfferCountdown } from "@/components/offer-countdown"
-import { OffersStrip } from "@/components/offers-strip"
+import { OffersBanner } from "@/components/offers-banner"
 import { announcementService, categoryService, loyaltyService, offerService, productService, shippingSettingsService, wishlistService } from "@/lib/api"
 import { useAuth } from "@/contexts/AuthProvider"
 import { getProductImage } from "@/lib/productVariants"
@@ -177,74 +177,10 @@ export default function StitchHome() {
           </section>
         )}
 
-        {/* Live offers: reads /api/offers/active and renders nothing when none are live */}
-        <OffersStrip />
+        {/* The offers banner replaces the old deal block: one product, one offer, one countdown */}
+        <OffersBanner />
 
-        {deal && (
-          <section className="relative w-full rounded-[1.25rem] bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white p-4 shadow-xl overflow-hidden border border-slate-800 flex flex-col gap-3.5">
-            <div className="absolute -top-16 -left-16 w-52 h-52 rounded-[9999px] bg-blue-600/20 blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-16 -right-16 w-52 h-52 rounded-[9999px] bg-rose-600/20 blur-3xl pointer-events-none" />
-            <div className="relative z-10 flex items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
-              <div className="flex items-center gap-1.5 px-3 py-1 rounded-[9999px] bg-rose-600 text-white font-bold text-xs shadow-md">
-                <span className="material-symbols-outlined text-[16px]">bolt</span>
-                <span>{liveOffer?.title || "صفقة اليوم الحصرية"}</span>
-              </div>
-              {liveOffer && (
-                <div className="flex items-center gap-1.5 bg-slate-800/80 border border-slate-700/60 px-2.5 py-1 rounded-[0.625rem]">
-                  <span className="w-2 h-2 rounded-[9999px] bg-rose-500 animate-ping" />
-                  <OfferCountdown start={liveOffer.startDate} end={liveOffer.endDate} variant="dark" className="text-xs" />
-                </div>
-              )}
-            </div>
-            <div className="relative z-10 flex flex-col gap-3">
-              <Link href={`/products/${deal._id}`} className="relative w-full aspect-[4/3] md:aspect-[21/8] rounded-[0.875rem] bg-gradient-to-b from-slate-900/90 to-slate-800/60 border border-slate-700/40 flex items-center justify-center overflow-hidden p-2">
-                <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-[0.625rem] bg-rose-600 text-white [font-family:var(--font-space-grotesk),Space_Grotesk,sans-serif] text-xs font-black shadow-md">-{Math.round(deal.discountPercentage)}% خصم حصري</span>
-                <img alt={deal.title} src={normalizeImageUrl(deal.image || getProductImage(deal) || "", "product")} loading="lazy" decoding="async" className="w-full h-full object-cover scale-[1.35] object-[50%_85%]" />
-              </Link>
-              <div className="flex flex-col gap-1 text-right">
-                <div className="flex items-center justify-between">
-                  {deal.brand ? <span className="text-[11px] font-bold text-slate-400 tracking-wider uppercase [font-family:var(--font-space-grotesk),Space_Grotesk,sans-serif]">{deal.brand}</span> : <span />}
-                  {deal.ratings?.count > 0 && (
-                    <div className="flex items-center gap-1 text-amber-400 text-xs font-bold">
-                      <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                      <span>{Number(deal.ratings.average).toFixed(1)} ({deal.ratings.count} تقييم)</span>
-                    </div>
-                  )}
-                </div>
-                <h4 className="text-lg font-bold text-white tracking-tight">{deal.title}</h4>
-                <div className="flex items-baseline gap-2.5 mt-0.5">
-                  <span className="[font-family:var(--font-space-grotesk),Space_Grotesk,sans-serif] text-2xl font-black text-blue-400">
-                    {fmt(finalPrice(deal))} <span className="text-xs font-semibold text-slate-300">ج.م</span>
-                  </span>
-                  <span className="[font-family:var(--font-space-grotesk),Space_Grotesk,sans-serif] text-sm line-through text-slate-500 font-bold">{fmt(deal.price)} ج.م</span>
-                  <span className="text-[11px] font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-800 px-2 py-0.5 rounded-[0.375rem]">وفر {fmt(deal.price - finalPrice(deal))} ج.م</span>
-                </div>
-              </div>
-              {dealSizes.length > 0 && (
-                <div className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-300 font-semibold">المقاسات المتاحة الفورية (EU):</span>
-                    <Link href="/size-guide" className="text-[#93c5fd] text-[11px] font-bold">دليل المقاسات</Link>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    {dealSizes.map((s) => (
-                      <button key={s.size} type="button" onClick={() => setDealSize(s.size)} className={`flex-1 h-9 rounded-[0.625rem] border [font-family:var(--font-space-grotesk),Space_Grotesk,sans-serif] text-xs font-bold transition-all ${dealSize === s.size ? "bg-[#004ac6] border-blue-400 text-white" : "bg-slate-800/80 border-slate-700 text-slate-200"}`}>
-                        {s.size}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <Link href={`/products/${deal._id}`} className="w-full mt-1 h-12 rounded-[0.875rem] bg-gradient-to-r from-blue-600 to-[#004ac6] text-white text-sm font-extrabold flex items-center justify-center gap-2 active:scale-95 transition-transform shadow-lg">
-                <span className="material-symbols-outlined text-[20px]">shopping_bag</span>
-                <span>اشتري الآن - توصيل سريع</span>
-              </Link>
-            </div>
-          </section>
-        )}
-
-        {authed && loyalty && (
-          <section className="relative w-full rounded-[1.25rem] bg-gradient-to-br from-amber-50 via-white to-amber-100/40 p-4 border border-amber-200/70 shadow-sm flex flex-col gap-3">
+        <section className="relative w-full rounded-[1.25rem] bg-gradient-to-br from-amber-50 via-white to-amber-100/40 p-4 border border-amber-200/70 shadow-sm flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="w-9 h-9 rounded-[0.875rem] bg-amber-500 text-white flex items-center justify-center">
