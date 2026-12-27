@@ -118,7 +118,7 @@ export function OfferBanner() {
   }
 
   const discountLabel = currentProduct.discountPercentage
-    ? `-${currentProduct.discountPercentage}%`
+    ? `-${Math.round(currentProduct.discountPercentage)}%`
     : undefined
 
   return (
