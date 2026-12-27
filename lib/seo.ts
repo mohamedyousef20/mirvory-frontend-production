@@ -13,7 +13,9 @@ async function getJson(path: string, revalidate = 3600): Promise<any | null> {
 }
 
 export async function fetchProduct(id: string) {
-  const d = await getJson(`/api/products/${encodeURIComponent(id)}`)
+  // Prices and stock change from the admin at any moment; a cached product read shows
+  // a stale price on the page (and in the cart, which copies it) for up to an hour.
+  const d = await getJson(`/api/products/${encodeURIComponent(id)}`, 0)
   return d?.product ?? d?.data ?? null
 }
 
