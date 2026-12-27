@@ -4,7 +4,7 @@ import { SideAds } from "@/components/side-ads"
 import { StitchProductCard } from "./StitchProductCard"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
-import { OffersBanner } from "@/components/offers-banner"
+import { OffersBanner, pickDealProduct, offerProductIds } from "@/components/offers-banner"
 import { announcementService, categoryService, loyaltyService, offerService, productService, shippingSettingsService, wishlistService } from "@/lib/api"
 import { useAuth } from "@/contexts/AuthProvider"
 import { getProductImage } from "@/lib/productVariants"
@@ -26,6 +26,7 @@ export default function StitchHome() {
   const [slide, setSlide] = useState(0)
   const [cats, setCats] = useState<any[]>([])
   const [best, setBest] = useState<any[]>([])
+  const [fresh, setFresh] = useState<any[]>([])
   const [offers, setOffers] = useState<any[]>([])
   const [loyalty, setLoyalty] = useState<{ points: number; totalEarned: number } | null>(null)
   const [favs, setFavs] = useState<Set<string>>(new Set())
@@ -46,6 +47,8 @@ export default function StitchHome() {
       // No sales data yet: fall back to the newest products so the section is never empty
       return productService.getProducts({ limit: 8 }).then((r2: any) => setBest(list(r2.data))).catch(() => {})
     }).catch(() => {})
+    // Newest arrivals too: the deal block ranks over the same pool as the desktop home.
+    productService.getProducts({ limit: 8, sort: "-createdAt" } as any).then((r: any) => setFresh(list(r.data))).catch(() => {})
     offerService.getActiveOffers().then((r: any) => {
       const l = list(r.data)
       // Use the server clock (serverTime) so the countdown is right even if the phone clock is off
@@ -85,7 +88,8 @@ export default function StitchHome() {
         .sort((a, b) => +new Date(a.endDate) - +new Date(b.endDate))[0],
     [offers, now]
   )
-  const deal = useMemo(() => [...best].filter((p) => p.discountPercentage > 0).sort((a, b) => b.discountPercentage - a.discountPercentage)[0], [best])
+  // Same pick as the desktop home, and never the product the offers banner is showing.
+  const deal = useMemo(() => pickDealProduct(best, fresh, offerProductIds(liveOffer)), [best, fresh, liveOffer])
   const dealSizes: { size: string; quantity: number }[] = useMemo(() => {
     const c = deal?.colors?.find((x: any) => x.available !== false && x.sizes?.some((s: any) => s.quantity > 0))
     return (c?.sizes || []).filter((s: any) => s.quantity > 0).slice(0, 5)
