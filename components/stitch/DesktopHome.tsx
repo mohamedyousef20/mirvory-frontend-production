@@ -4,7 +4,7 @@ import { SideAds } from "@/components/side-ads"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { OfferCountdown } from "@/components/offer-countdown"
-import { OffersStrip } from "@/components/offers-strip"
+import { OffersBanner } from "@/components/offers-banner"
 import { announcementService, categoryService, offerService, productService, shippingSettingsService, wishlistService } from "@/lib/api"
 import { useAuth } from "@/contexts/AuthProvider"
 import { getProductImage } from "@/lib/productVariants"
@@ -244,37 +244,8 @@ export default function DesktopHome() {
           </section>
         )}
 
-        {/* Live offers: reads /api/offers/active and renders nothing when none are live */}
-        <OffersStrip />
-
-        {/* Deal */}
-        {deal && (
-          <section className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-l from-slate-950 via-slate-900 to-slate-950 text-white grid grid-cols-12 gap-8 items-center p-8 shadow-xl">
-            <div className="absolute -top-20 -right-20 w-72 h-72 rounded-[9999px] bg-rose-600/20 blur-3xl pointer-events-none" />
-            <div className="col-span-7 relative z-10 flex flex-col gap-4 text-right">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[9999px] bg-rose-600 text-xs font-bold">
-                  <span className="material-symbols-outlined text-[16px]">bolt</span>{liveOffer?.title || "صفقة اليوم"}
-                </span>
-                {liveOffer && (
-                  <OfferCountdown start={liveOffer.startDate} end={liveOffer.endDate} variant="dark" className="text-sm" />
-                )}
-              </div>
-              <h3 className="text-3xl font-black">{deal.title}</h3>
-              <div className="flex items-baseline gap-3">
-                <span className={`${num} text-4xl font-black text-blue-300`}>{fmt(finalPrice(deal))} <span className="text-base font-semibold text-slate-300">ج.م</span></span>
-                <span className={`${num} text-lg line-through text-slate-500`}>{fmt(deal.price)}</span>
-                <span className="text-xs font-bold text-emerald-300 bg-emerald-950/60 border border-emerald-800 px-2 py-1 rounded-md">وفر {fmt(deal.price - finalPrice(deal))} ج.م</span>
-              </div>
-              <Link href={`/products/${deal._id}`} className="self-start h-12 px-8 rounded-[0.875rem] bg-gradient-to-l from-blue-600 to-[#004ac6] font-extrabold text-sm flex items-center gap-2 shadow-lg hover:brightness-110 transition">
-                <span className="material-symbols-outlined text-[20px]">shopping_bag</span> اشتري الآن
-              </Link>
-            </div>
-            <Link href={`/products/${deal._id}`} className="col-span-5 relative z-10 aspect-[4/3] rounded-[1.25rem] bg-white/95 overflow-hidden">
-              <img alt={deal.title} src={normalizeImageUrl(deal.image || getProductImage(deal) || "", "product")} loading="lazy" decoding="async" className="w-full h-full object-contain p-4" />
-            </Link>
-          </section>
-        )}
+        {/* The offers banner replaces the old deal block: one product, one offer, one countdown */}
+        <OffersBanner />
 
         {/* Best sellers */}
         {best.length > 0 && (
