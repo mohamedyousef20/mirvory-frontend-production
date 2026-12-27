@@ -4,6 +4,7 @@ import { SideAds } from "@/components/side-ads"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { OfferCountdown } from "@/components/offer-countdown"
+import { OffersStrip } from "@/components/offers-strip"
 import { announcementService, categoryService, offerService, productService, shippingSettingsService, wishlistService } from "@/lib/api"
 import { useAuth } from "@/contexts/AuthProvider"
 import { getProductImage } from "@/lib/productVariants"
@@ -242,6 +243,9 @@ export default function DesktopHome() {
             </div>
           </section>
         )}
+
+        {/* Live offers: reads /api/offers/active and renders nothing when none are live */}
+        <OffersStrip />
 
         {/* Deal */}
         {deal && (
