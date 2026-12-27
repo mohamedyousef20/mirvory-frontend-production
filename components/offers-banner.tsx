@@ -2,14 +2,12 @@
 
 /**
  * OffersBanner
- * The one offers banner on the homepage, under the categories. It carries the product the
- * live offer is actually for: photo, name, the price the customer pays with the old price
- * struck through, and the countdown to the offer's end.
+ * The homepage offers banner, under the categories: the product a live offer is actually
+ * for, its price with the old one struck through, the discount, and the countdown.
  *
- * Everything comes from one source: /api/offers/active, whose offers arrive with their
- * applicableProducts populated. The banner never pairs an offer with a product chosen
- * somewhere else, so a badge and a countdown can't land on the wrong shoe.
- * With no live offer it renders nothing at all.
+ * One source for both halves: /api/offers/active arrives with the offer's
+ * applicableProducts populated, so the photo, the name and the price always belong to the
+ * same product the countdown is running for. No live offer, nothing rendered.
  */
 
 import { useEffect, useMemo, useState } from "react"
@@ -29,7 +27,6 @@ interface OfferProduct {
 interface LiveOffer {
   _id: string
   title: string
-  description?: string
   startDate: string
   endDate: string
   isActive?: boolean
@@ -59,7 +56,7 @@ export function OffersBanner({ className = "" }: { className?: string }) {
     }
   }, [])
 
-  // Re-check the window every minute so the banner goes away when the last offer ends.
+  // Re-check the window every minute so the banner leaves when the last offer ends.
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 60000)
     return () => clearInterval(id)
@@ -82,10 +79,9 @@ export function OffersBanner({ className = "" }: { className?: string }) {
 
   const offer = live[0]
   const product = (() => {
-    const list = offer.applicableProducts || []
     const seen = new Set<string>()
-    for (const p of list) {
-      if (!p || !p._id || seen.has(String(p._id))) continue
+    for (const p of offer.applicableProducts || []) {
+      if (!p?._id || seen.has(String(p._id))) continue
       seen.add(String(p._id))
       return p
     }
@@ -99,61 +95,46 @@ export function OffersBanner({ className = "" }: { className?: string }) {
   const href = product?._id ? `/products/${product._id}` : "/offers"
 
   return (
-    <section
-      aria-label="عرض ساري"
-      className={`relative overflow-hidden rounded-[1.25rem] border border-slate-800 bg-gradient-to-l from-[#0b1f4d] via-[#0a1936] to-slate-950 text-white shadow-lg ${className}`}
+    <Link
+      href={href}
+      aria-label={product?.title || offer.title}
+      className={`group relative flex items-center gap-3 overflow-hidden rounded-[1.25rem] border border-slate-800 bg-gradient-to-l from-[#0b1f4d] via-[#0a1936] to-slate-950 p-3 text-white shadow-lg sm:gap-5 sm:p-4 ${className}`}
     >
       <span className="pointer-events-none absolute -top-16 -left-12 h-44 w-44 rounded-full bg-rose-600/20 blur-3xl" />
-      <div className="relative z-10 flex items-center gap-3 p-3 sm:gap-5 sm:p-4">
-        {image && (
-          <Link href={href} className="shrink-0">
-            <span className="block h-[72px] w-[72px] overflow-hidden rounded-[0.875rem] bg-white sm:h-24 sm:w-24">
-              <img
-                src={image}
-                alt={product?.title || ""}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover"
-              />
-            </span>
-          </Link>
+      {image && (
+        <span className="relative z-10 block h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[0.875rem] bg-white sm:h-24 sm:w-24">
+          <img
+            src={image}
+            alt={product?.title || ""}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
+        </span>
+      )}
+
+      <span className="relative z-10 flex min-w-0 flex-1 flex-col gap-1">
+        <span className="truncate text-[13px] font-extrabold sm:text-[15px]">{product?.title || offer.title}</span>
+        {price > 0 && (
+          <span className="flex flex-wrap items-baseline gap-2">
+            <span className="text-[18px] font-black text-blue-300 sm:text-[22px]">{fmt(payPrice)} ج.م</span>
+            {pct > 0 && (
+              <span className="text-[12px] font-semibold text-slate-400 line-through">{fmt(price)} ج.م</span>
+            )}
+            {pct > 0 && (
+              <span className="rounded bg-rose-600 px-1.5 py-0.5 text-[10px] font-black">-{Math.round(pct)}%</span>
+            )}
+          </span>
         )}
+        <span className="flex items-center gap-1.5 text-[11px] text-slate-300">
+          <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-hidden="true" />
+          <OfferCountdown start={offer.startDate} end={offer.endDate} variant="dark" className="text-[11px]" />
+        </span>
+      </span>
 
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-black">عرض ساري</span>
-            <span className="flex items-center gap-1.5 rounded-[0.5rem] border border-white/15 bg-white/5 px-2 py-0.5 text-[11px]">
-              <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-hidden="true" />
-              <OfferCountdown start={offer.startDate} end={offer.endDate} variant="dark" className="text-[11px]" />
-            </span>
-          </div>
-
-          <Link href={href} className="mt-1.5 block">
-            <p className="truncate text-[14px] font-extrabold sm:text-[15px]">{product?.title || offer.title}</p>
-          </Link>
-
-          {price > 0 && (
-            <div className="mt-1 flex flex-wrap items-center gap-2">
-              <span className="text-[18px] font-black text-blue-300 sm:text-[20px]">{fmt(payPrice)} ج.م</span>
-              {pct > 0 && (
-                <span className="text-[12px] font-semibold text-slate-400 line-through">{fmt(price)} ج.م</span>
-              )}
-              {pct > 0 && (
-                <span className="rounded bg-emerald-950/60 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                  وفر {fmt(price - payPrice)} ج.م
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-
-        <Link
-          href={href}
-          className="hidden shrink-0 items-center gap-1.5 rounded-[0.75rem] bg-gradient-to-l from-blue-600 to-[#004ac6] px-4 py-2.5 text-[12px] font-extrabold shadow-md hover:brightness-110 sm:flex"
-        >
-          اشترِ الآن
-        </Link>
-      </div>
-    </section>
+      <span className="relative z-10 hidden shrink-0 items-center gap-1.5 rounded-[0.75rem] bg-gradient-to-l from-blue-600 to-[#004ac6] px-4 py-2.5 text-[12px] font-extrabold shadow-md group-hover:brightness-110 sm:flex">
+        اشترِ الآن
+      </span>
+    </Link>
   )
 }
