@@ -649,7 +649,7 @@ const ProductDetail = ({ productId, initialProduct }: { productId: string; initi
             {hasDiscount && (
               <div className="absolute top-3 start-3">
                 <Badge variant="destructive" className="text-sm font-bold px-2 py-1">
-                  -{product.discountPercentage}%
+                  -{Math.round(product.discountPercentage)}%
                 </Badge>
               </div>
             )}
