@@ -467,9 +467,11 @@ function AuthenticatedCartPage() {
     return Math.min(100, (subtotal / shippingSettings.freeShippingMinimum) * 100);
   }, [subtotal, shippingSettings]);
   
-  const total = cartData?.total !== undefined
-    ? cartData.total + shipping
-    : subtotal + shipping;
+  // Build the grand total from the same line prices shown above. cartData.total is the
+  // server snapshot taken when items were added, so it drifts from the lines (and from
+  // what checkout charges) as soon as an admin changes a price.
+  const couponDiscount = couponApplied ? Number(couponData?.discountAmount || 0) : 0
+  const total = Math.max(0, subtotal - couponDiscount + shipping);
 
   return (
     <>
