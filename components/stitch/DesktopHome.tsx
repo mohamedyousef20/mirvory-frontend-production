@@ -3,7 +3,7 @@
 import { SideAds } from "@/components/side-ads"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
-import { OfferCountdown } from "@/components/offer-countdown"
+import { OffersBanner, pickDealProduct, offerProductIds } from "@/components/offers-banner"
 import { announcementService, categoryService, offerService, productService, shippingSettingsService, wishlistService } from "@/lib/api"
 import { useAuth } from "@/contexts/AuthProvider"
 import { getProductImage } from "@/lib/productVariants"
@@ -157,7 +157,8 @@ export default function DesktopHome() {
     [offers, now]
   )
   const pool = best.length ? best : fresh
-  const deal = useMemo(() => [...pool, ...fresh].filter((p) => p.discountPercentage > 0).sort((a, b) => b.discountPercentage - a.discountPercentage)[0], [pool, fresh])
+  // Same pick as the mobile home, and never the product the offers banner is showing.
+  const deal = useMemo(() => pickDealProduct(best, fresh, offerProductIds(liveOffer)), [best, fresh, liveOffer])
   const hero = slides[slide]
   const heroImg = hero ? normalizeImageUrl(hero.image, "product") : normalizeImageUrl(pool[0]?.image || (pool[0] && getProductImage(pool[0])) || "", "product")
   const heroLink = hero?.link || (pool[0] ? `/products/${pool[0]._id}` : "/products")
@@ -243,19 +244,14 @@ export default function DesktopHome() {
           </section>
         )}
 
+        {/* Offers banner: the offer's own product, its price and the countdown */}
+        <OffersBanner />
+
         {/* Deal */}
         {deal && (
           <section className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-l from-slate-950 via-slate-900 to-slate-950 text-white grid grid-cols-12 gap-8 items-center p-8 shadow-xl">
             <div className="absolute -top-20 -right-20 w-72 h-72 rounded-[9999px] bg-rose-600/20 blur-3xl pointer-events-none" />
             <div className="col-span-7 relative z-10 flex flex-col gap-4 text-right">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[9999px] bg-rose-600 text-xs font-bold">
-                  <span className="material-symbols-outlined text-[16px]">bolt</span>{liveOffer?.title || "صفقة اليوم"}
-                </span>
-                {liveOffer && (
-                  <OfferCountdown start={liveOffer.startDate} end={liveOffer.endDate} variant="dark" className="text-sm" />
-                )}
-              </div>
               <h3 className="text-3xl font-black">{deal.title}</h3>
               <div className="flex items-baseline gap-3">
                 <span className={`${num} text-4xl font-black text-blue-300`}>{fmt(finalPrice(deal))} <span className="text-base font-semibold text-slate-300">ج.م</span></span>

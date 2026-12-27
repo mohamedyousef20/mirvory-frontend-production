@@ -4,7 +4,7 @@ import { SideAds } from "@/components/side-ads"
 import { StitchProductCard } from "./StitchProductCard"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
-import { OfferCountdown } from "@/components/offer-countdown"
+import { OffersBanner, pickDealProduct, offerProductIds } from "@/components/offers-banner"
 import { announcementService, categoryService, loyaltyService, offerService, productService, shippingSettingsService, wishlistService } from "@/lib/api"
 import { useAuth } from "@/contexts/AuthProvider"
 import { getProductImage } from "@/lib/productVariants"
@@ -26,6 +26,7 @@ export default function StitchHome() {
   const [slide, setSlide] = useState(0)
   const [cats, setCats] = useState<any[]>([])
   const [best, setBest] = useState<any[]>([])
+  const [fresh, setFresh] = useState<any[]>([])
   const [offers, setOffers] = useState<any[]>([])
   const [loyalty, setLoyalty] = useState<{ points: number; totalEarned: number } | null>(null)
   const [favs, setFavs] = useState<Set<string>>(new Set())
@@ -46,6 +47,8 @@ export default function StitchHome() {
       // No sales data yet: fall back to the newest products so the section is never empty
       return productService.getProducts({ limit: 8 }).then((r2: any) => setBest(list(r2.data))).catch(() => {})
     }).catch(() => {})
+    // Newest arrivals too: the deal block ranks over the same pool as the desktop home.
+    productService.getProducts({ limit: 8, sort: "-createdAt" } as any).then((r: any) => setFresh(list(r.data))).catch(() => {})
     offerService.getActiveOffers().then((r: any) => {
       const l = list(r.data)
       // Use the server clock (serverTime) so the countdown is right even if the phone clock is off
@@ -85,7 +88,8 @@ export default function StitchHome() {
         .sort((a, b) => +new Date(a.endDate) - +new Date(b.endDate))[0],
     [offers, now]
   )
-  const deal = useMemo(() => [...best].filter((p) => p.discountPercentage > 0).sort((a, b) => b.discountPercentage - a.discountPercentage)[0], [best])
+  // Same pick as the desktop home, and never the product the offers banner is showing.
+  const deal = useMemo(() => pickDealProduct(best, fresh, offerProductIds(liveOffer)), [best, fresh, liveOffer])
   const dealSizes: { size: string; quantity: number }[] = useMemo(() => {
     const c = deal?.colors?.find((x: any) => x.available !== false && x.sizes?.some((s: any) => s.quantity > 0))
     return (c?.sizes || []).filter((s: any) => s.quantity > 0).slice(0, 5)
@@ -176,22 +180,13 @@ export default function StitchHome() {
           </section>
         )}
 
+        {/* Offers banner: the offer's own product, its price and the countdown */}
+        <OffersBanner />
+
         {deal && (
           <section className="relative w-full rounded-[1.25rem] bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white p-4 shadow-xl overflow-hidden border border-slate-800 flex flex-col gap-3.5">
             <div className="absolute -top-16 -left-16 w-52 h-52 rounded-[9999px] bg-blue-600/20 blur-3xl pointer-events-none" />
             <div className="absolute -bottom-16 -right-16 w-52 h-52 rounded-[9999px] bg-rose-600/20 blur-3xl pointer-events-none" />
-            <div className="relative z-10 flex items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
-              <div className="flex items-center gap-1.5 px-3 py-1 rounded-[9999px] bg-rose-600 text-white font-bold text-xs shadow-md">
-                <span className="material-symbols-outlined text-[16px]">bolt</span>
-                <span>{liveOffer?.title || "صفقة اليوم الحصرية"}</span>
-              </div>
-              {liveOffer && (
-                <div className="flex items-center gap-1.5 bg-slate-800/80 border border-slate-700/60 px-2.5 py-1 rounded-[0.625rem]">
-                  <span className="w-2 h-2 rounded-[9999px] bg-rose-500 animate-ping" />
-                  <OfferCountdown start={liveOffer.startDate} end={liveOffer.endDate} variant="dark" className="text-xs" />
-                </div>
-              )}
-            </div>
             <div className="relative z-10 flex flex-col gap-3">
               <Link href={`/products/${deal._id}`} className="relative w-full aspect-[4/3] md:aspect-[21/8] rounded-[0.875rem] bg-gradient-to-b from-slate-900/90 to-slate-800/60 border border-slate-700/40 flex items-center justify-center overflow-hidden p-2">
                 <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-[0.625rem] bg-rose-600 text-white [font-family:var(--font-space-grotesk),Space_Grotesk,sans-serif] text-xs font-black shadow-md">-{Math.round(deal.discountPercentage)}% خصم حصري</span>
