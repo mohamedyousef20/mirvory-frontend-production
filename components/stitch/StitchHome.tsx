@@ -4,7 +4,6 @@ import { SideAds } from "@/components/side-ads"
 import { StitchProductCard } from "./StitchProductCard"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
-import { OfferCountdown } from "@/components/offer-countdown"
 import { OffersBanner } from "@/components/offers-banner"
 import { announcementService, categoryService, loyaltyService, offerService, productService, shippingSettingsService, wishlistService } from "@/lib/api"
 import { useAuth } from "@/contexts/AuthProvider"
@@ -110,13 +109,6 @@ export default function StitchHome() {
 
   const cur = slides[slide]
 
-  // The deal block shows whichever product has the deepest discount, which is not
-  // necessarily the product a live offer is for. Only carry the offer's badge and
-  // countdown when the two are actually the same product.
-  const dealInOffer = Boolean(
-    deal && liveOffer?.applicableProducts?.some((p: any) => String(p?._id) === String(deal._id))
-  )
-
   return (
     <>
     <StitchHeader />
@@ -184,25 +176,13 @@ export default function StitchHome() {
           </section>
         )}
 
-        {/* Offers banner: one product, one offer, one countdown */}
+        {/* Offers banner: the offer's own product, its price and the countdown */}
         <OffersBanner />
 
         {deal && (
           <section className="relative w-full rounded-[1.25rem] bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white p-4 shadow-xl overflow-hidden border border-slate-800 flex flex-col gap-3.5">
             <div className="absolute -top-16 -left-16 w-52 h-52 rounded-[9999px] bg-blue-600/20 blur-3xl pointer-events-none" />
             <div className="absolute -bottom-16 -right-16 w-52 h-52 rounded-[9999px] bg-rose-600/20 blur-3xl pointer-events-none" />
-            <div className="relative z-10 flex items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
-              <div className="flex items-center gap-1.5 px-3 py-1 rounded-[9999px] bg-rose-600 text-white font-bold text-xs shadow-md">
-                <span className="material-symbols-outlined text-[16px]">bolt</span>
-                <span>{dealInOffer ? liveOffer!.title : "صفقة اليوم الحصرية"}</span>
-              </div>
-              {dealInOffer && liveOffer && (
-                <div className="flex items-center gap-1.5 bg-slate-800/80 border border-slate-700/60 px-2.5 py-1 rounded-[0.625rem]">
-                  <span className="w-2 h-2 rounded-[9999px] bg-rose-500 animate-ping" />
-                  <OfferCountdown start={liveOffer.startDate} end={liveOffer.endDate} variant="dark" className="text-xs" />
-                </div>
-              )}
-            </div>
             <div className="relative z-10 flex flex-col gap-3">
               <Link href={`/products/${deal._id}`} className="relative w-full aspect-[4/3] md:aspect-[21/8] rounded-[0.875rem] bg-gradient-to-b from-slate-900/90 to-slate-800/60 border border-slate-700/40 flex items-center justify-center overflow-hidden p-2">
                 <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-[0.625rem] bg-rose-600 text-white [font-family:var(--font-space-grotesk),Space_Grotesk,sans-serif] text-xs font-black shadow-md">-{Math.round(deal.discountPercentage)}% خصم حصري</span>
