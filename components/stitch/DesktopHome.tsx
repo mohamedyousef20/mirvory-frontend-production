@@ -3,7 +3,7 @@
 import { SideAds } from "@/components/side-ads"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
-import { OffersBanner } from "@/components/offers-banner"
+import { OffersBanner, pickDealProduct, offerProductIds } from "@/components/offers-banner"
 import { announcementService, categoryService, offerService, productService, shippingSettingsService, wishlistService } from "@/lib/api"
 import { useAuth } from "@/contexts/AuthProvider"
 import { getProductImage } from "@/lib/productVariants"
@@ -157,7 +157,8 @@ export default function DesktopHome() {
     [offers, now]
   )
   const pool = best.length ? best : fresh
-  const deal = useMemo(() => [...pool, ...fresh].filter((p) => p.discountPercentage > 0).sort((a, b) => b.discountPercentage - a.discountPercentage)[0], [pool, fresh])
+  // Same pick as the mobile home, and never the product the offers banner is showing.
+  const deal = useMemo(() => pickDealProduct(best, fresh, offerProductIds(liveOffer)), [best, fresh, liveOffer])
   const hero = slides[slide]
   const heroImg = hero ? normalizeImageUrl(hero.image, "product") : normalizeImageUrl(pool[0]?.image || (pool[0] && getProductImage(pool[0])) || "", "product")
   const heroLink = hero?.link || (pool[0] ? `/products/${pool[0]._id}` : "/products")
