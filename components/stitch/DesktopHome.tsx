@@ -3,7 +3,6 @@
 import { SideAds } from "@/components/side-ads"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
-import { OfferCountdown } from "@/components/offer-countdown"
 import { OffersBanner } from "@/components/offers-banner"
 import { announcementService, categoryService, offerService, productService, shippingSettingsService, wishlistService } from "@/lib/api"
 import { useAuth } from "@/contexts/AuthProvider"
@@ -169,13 +168,6 @@ export default function DesktopHome() {
     ["local_shipping", free?.enabled && free.min > 0 ? `شحن مجاني فوق ${fmt(free.min)} ج.م` : "شحن سريع لكل المحافظات", "توصيل لباب البيت مع تتبع الشحنة"],
   ]
 
-  // The deal block shows whichever product has the deepest discount, which is not
-  // necessarily the product a live offer is for. Only carry the offer's badge and
-  // countdown when the two are actually the same product.
-  const dealInOffer = Boolean(
-    deal && liveOffer?.applicableProducts?.some((p: any) => String(p?._id) === String(deal._id))
-  )
-
   return (
     <div dir="rtl" className="hidden md:block bg-[#f8fafc] font-[Cairo,sans-serif] pb-16">
       {/* Hero */}
@@ -251,7 +243,7 @@ export default function DesktopHome() {
           </section>
         )}
 
-        {/* Offers banner: one product, one offer, one countdown */}
+        {/* Offers banner: the offer's own product, its price and the countdown */}
         <OffersBanner />
 
         {/* Deal */}
@@ -259,14 +251,6 @@ export default function DesktopHome() {
           <section className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-l from-slate-950 via-slate-900 to-slate-950 text-white grid grid-cols-12 gap-8 items-center p-8 shadow-xl">
             <div className="absolute -top-20 -right-20 w-72 h-72 rounded-[9999px] bg-rose-600/20 blur-3xl pointer-events-none" />
             <div className="col-span-7 relative z-10 flex flex-col gap-4 text-right">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[9999px] bg-rose-600 text-xs font-bold">
-                  <span className="material-symbols-outlined text-[16px]">bolt</span>{dealInOffer ? liveOffer!.title : "صفقة اليوم"}
-                </span>
-                {dealInOffer && liveOffer && (
-                  <OfferCountdown start={liveOffer.startDate} end={liveOffer.endDate} variant="dark" className="text-sm" />
-                )}
-              </div>
               <h3 className="text-3xl font-black">{deal.title}</h3>
               <div className="flex items-baseline gap-3">
                 <span className={`${num} text-4xl font-black text-blue-300`}>{fmt(finalPrice(deal))} <span className="text-base font-semibold text-slate-300">ج.م</span></span>
