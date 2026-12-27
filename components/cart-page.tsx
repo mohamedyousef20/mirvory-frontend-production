@@ -162,9 +162,13 @@ function AuthenticatedCartPage() {
           nameEn: product.titleEn || product.title || '',
           image: displayImage,
           quantity: typeof item.quantity === 'number' ? item.quantity : 1,
-          price: typeof item.price === 'number'
-            ? item.price
-            : (typeof product.price === 'number' ? product.price : 0),
+          // Price the line from the product the server just returned, not from the snapshot
+          // taken when it was added: a price change in admin must show up in the cart.
+          price: typeof product.discountedPrice === 'number'
+            ? product.discountedPrice
+            : (typeof product.price === 'number'
+              ? product.price
+              : (typeof item.price === 'number' ? item.price : 0)),
           oldPrice: undefined,
           // New variant fields (from backend cartItem)
           color: item.color ?? (Array.isArray(item.colors) && item.colors.length > 0 ? item.colors[0] : undefined),
