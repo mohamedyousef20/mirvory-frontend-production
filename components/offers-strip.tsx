@@ -65,7 +65,6 @@ export function OffersStrip({ className = "" }: { className?: string }) {
   if (live.length === 0) return null
 
   const first = live[0]
-  const extra = live.length - 1
 
   return (
     <Link
@@ -83,13 +82,10 @@ export function OffersStrip({ className = "" }: { className?: string }) {
             className="h-9 w-9 shrink-0 rounded-[0.625rem] bg-white/10 p-1.5 object-contain"
           />
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-black tracking-wide">عروض سارية</span>
-              {extra > 0 && (
-                <span className="text-[10px] font-bold text-white/60">+{extra} عرض آخر</span>
-              )}
-            </div>
-            <p className="mt-1 truncate text-[14px] font-extrabold sm:text-[15px]">{first.title}</p>
+            <p className="text-[15px] font-extrabold leading-tight">عروض سارية الآن</p>
+            <p className="mt-0.5 truncate text-[11px] font-semibold text-white/60">
+              {live.length === 1 ? "عرض واحد ساري دلوقتي" : `${live.length} عروض سارية دلوقتي`}
+            </p>
           </div>
         </div>
 
