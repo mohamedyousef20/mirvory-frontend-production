@@ -5,6 +5,7 @@ import { StitchProductCard } from "./StitchProductCard"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { OfferCountdown } from "@/components/offer-countdown"
+import { OffersStrip } from "@/components/offers-strip"
 import { announcementService, categoryService, loyaltyService, offerService, productService, shippingSettingsService, wishlistService } from "@/lib/api"
 import { useAuth } from "@/contexts/AuthProvider"
 import { getProductImage } from "@/lib/productVariants"
@@ -175,6 +176,9 @@ export default function StitchHome() {
             </div>
           </section>
         )}
+
+        {/* Live offers: reads /api/offers/active and renders nothing when none are live */}
+        <OffersStrip />
 
         {deal && (
           <section className="relative w-full rounded-[1.25rem] bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white p-4 shadow-xl overflow-hidden border border-slate-800 flex flex-col gap-3.5">
