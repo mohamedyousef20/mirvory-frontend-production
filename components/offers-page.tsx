@@ -349,7 +349,8 @@ export function OffersPage() {
   const maxDiscount = Math.max(
     0,
     ...discountProducts.map(
-      (product) => product.discountPercentage || 0
+      // Round like every other surface: a 23.529412% price cut is shown as 24%.
+      (product) => Math.round(product.discountPercentage || 0)
     )
   )
 
