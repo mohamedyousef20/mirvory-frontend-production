@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { reviewService } from "@/lib/api"
 
-type Review = { _id: string; name: string; rating: number; comment: string; createdAt: string }
+type Review = { _id: string; name: string; rating: number; comment: string; source?: string; createdAt: string }
 
 const Stars = ({ value, size = 16 }: { value: number; size?: number }) => (
   <span className="inline-flex items-center gap-0.5" aria-label={`${value} من 5`}>
@@ -206,7 +206,12 @@ export function ProductReviews({ productId }: { productId: string }) {
                     {r.name.trim().charAt(0)}
                   </span>
                   <div>
-                    <p className="text-sm font-extrabold text-slate-800">{r.name}</p>
+                    <p className="text-sm font-extrabold text-slate-800">
+                      {r.name}
+                      {r.source ? (
+                        <span className="ms-2 rounded-full bg-amber-50 px-2 py-0.5 align-middle text-[10px] font-bold text-amber-700">{r.source}</span>
+                      ) : null}
+                    </p>
                     <Stars value={r.rating} size={13} />
                   </div>
                 </div>
