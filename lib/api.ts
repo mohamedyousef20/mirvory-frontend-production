@@ -943,6 +943,9 @@ export const reviewService = {
   // Admin
   listReviews: (params?: { status?: string; page?: number; limit?: number }) => api.get('/api/reviews', { params }),
   pendingCount: () => api.get('/api/reviews/pending-count'),
+  // The shop owner adds a review himself: it publishes straight away and carries its source
+  adminCreate: (data: { productId: string; name: string; rating: number; comment: string; source?: string }) =>
+    api.post('/api/reviews/admin', data),
   setStatus: (id: string, status: 'pending' | 'approved' | 'rejected') => api.patch(`/api/reviews/${id}`, { status }),
   remove: (id: string) => api.delete(`/api/reviews/${id}`),
   block: (id: string, reason: string) => api.post(`/api/reviews/${id}/block`, { reason }),
