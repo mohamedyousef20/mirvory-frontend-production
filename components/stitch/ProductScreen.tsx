@@ -36,31 +36,19 @@ export type ProductMobileProps = {
   maxQty: number
   isFavorite: boolean
   isOutOfStock: boolean
-  reviews: { _id?: string; id?: string; rating: number; comment?: string; user?: { fullName: string | null }; createdAt: string }[]
   onColor: (v: string) => void
   onSize: (v: string) => void
   onQuantity: (n: number) => void
   onAddToCart: () => void
   onBuyNow: () => void
   onToggleFavorite: () => void
-  onWriteReview: () => void
 }
 
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US")
 const star = { fontVariationSettings: "'FILL' 1" } as const
 
-function timeAgo(d: string) {
-  const days = Math.floor((Date.now() - new Date(d).getTime()) / 86400000)
-  if (days <= 0) return "اليوم"
-  if (days === 1) return "أمس"
-  if (days < 30) return `قبل ${days} يوم`
-  if (days < 365) return `قبل ${Math.floor(days / 30)} شهر`
-  return `قبل ${Math.floor(days / 365)} سنة`
-}
-
 export function ProductMobileInner(p: ProductMobileProps) {
   const { product } = p
-  const [filter, setFilter] = useState<"all" | "latest" | "five">("all")
   // Suggestion A: free-shipping hint. Suggestion B: sticky buy bar. Both are self-contained; delete the marked blocks to drop them.
   const [ship, setShip] = useState<{ enabled: boolean; min: number } | null>(null)
   const [showSticky, setShowSticky] = useState(false)
@@ -86,20 +74,10 @@ export function ProductMobileInner(p: ProductMobileProps) {
   const selectedColorObj = colors.find((c) => c.value === p.selectedColor)
   const sizes = useMemo(() => [...p.activeSizes].sort((a, b) => parseFloat(a.size) - parseFloat(b.size)), [p.activeSizes])
   const lowStock = sizes.find((x) => x.size === p.selectedSize && x.quantity > 0 && x.quantity <= 3)
-  const avg = product.ratings?.average || 0
-  const count = product.ratings?.count || 0
-  const dist = product.ratings?.distribution || {}
   // Only show a real store name; never the admin/owner account name
   const storeName = product.seller?.vendorProfile?.storeName || ""
   const lines = (product.description || "").split(/\n+/).map((l) => l.trim()).filter(Boolean)
 
-  const shownReviews = useMemo(() => {
-    let r = [...p.reviews]
-    if (filter === "five") r = r.filter((x) => x.rating === 5)
-    r.sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
-    return r
-  }, [p.reviews, filter])
-  const fives = p.reviews.filter((x) => x.rating === 5).length
 
   return (
     <div dir="rtl" className="bg-[#f7f9fb] font-[Cairo,sans-serif] px-[1rem] pt-16 pb-24">
@@ -151,11 +129,6 @@ export function ProductMobileInner(p: ProductMobileProps) {
           </div>
           <h2 className="[font-family:var(--font-space-grotesk),Space_Grotesk,var(--font-cairo),Cairo,sans-serif] text-[22px] leading-[30px] tracking-[-0.02em] font-[700] font-bold text-[#191c1e] mt-2 leading-tight">{product.title}</h2>
           <div className="flex items-center gap-2 mt-2">
-            {count > 0 && <div className="flex items-center gap-1 bg-[#e6e8ea] px-2 py-0.5 rounded-[0.5rem]">
-              <span className="material-symbols-outlined text-[16px] text-amber-500" style={star}>star</span>
-              <span className="[font-family:var(--font-space-grotesk),Space_Grotesk,var(--font-cairo),Cairo,sans-serif] text-[18px] leading-[26px] tracking-[-0.01em] font-[600] text-[#191c1e] font-bold text-[14px]">{avg ? avg.toFixed(1) : "—"}</span>
-            </div>}
-            {count > 0 && <span className="[font-family:var(--font-jakarta),Plus_Jakarta_Sans,var(--font-cairo),Cairo,sans-serif] text-[12px] leading-[18px] tracking-[0.01em] font-[400] text-[#434655] font-medium">({count} تقييم)</span>}
             {product.isTrusted && (
               <>
                 <span className="w-1 h-1 rounded-[9999px] bg-[#c3c6d7]" />
@@ -367,79 +340,6 @@ export function ProductMobileInner(p: ProductMobileProps) {
           </details>
         </section>
 
-        <section className="mt-[1.5rem] flex flex-col">
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="[font-family:var(--font-space-grotesk),Space_Grotesk,var(--font-cairo),Cairo,sans-serif] text-[18px] leading-[26px] tracking-[-0.01em] font-[600] font-bold text-[#191c1e]">تقييمات وآراء العملاء</h3>
-                {count > 0 && (
-                  <span className="[font-family:var(--font-space-grotesk),Space_Grotesk,var(--font-cairo),Cairo,sans-serif] text-[10px] leading-[14px] tracking-[0.06em] font-[700] text-[#004ac6] font-bold bg-[#dae2fd]/60 px-2 py-0.5 rounded-[9999px]">{count} تقييم</span>
-                )}
-              </div>
-            </div>
-            <button onClick={p.onWriteReview} className="px-3 py-1.5 rounded-[0.75rem] border border-[#004ac6]/30 text-[#004ac6] [font-family:var(--font-space-grotesk),Space_Grotesk,var(--font-cairo),Cairo,sans-serif] text-[10px] leading-[14px] tracking-[0.06em] font-[700] font-bold flex items-center gap-1 hover:bg-[#dae2fd]/40 active:scale-95 transition-all">
-              <span className="material-symbols-outlined text-[16px]">rate_review</span>
-              <span>أضف تقييمك</span>
-            </button>
-          </div>
-          {count > 0 && (
-            <div className="bg-[#ffffff] rounded-2xl p-[1rem] shadow-sm border border-[#c3c6d7]/30 flex items-center gap-4">
-              <div className="flex flex-col items-center justify-center shrink-0 min-w-[110px] text-center">
-                <span className="[font-family:var(--font-space-grotesk),Space_Grotesk,var(--font-cairo),Cairo,sans-serif] text-[#004ac6] [font-family:var(--font-space-grotesk),Space_Grotesk,var(--font-cairo),Cairo,sans-serif] text-[38px] leading-none font-bold">{avg.toFixed(1)}</span>
-                <div className="flex items-center gap-0.5 my-1.5 text-amber-500">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <span key={i} className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: `'FILL' ${i <= Math.round(avg) ? 1 : 0}` }}>star</span>
-                  ))}
-                </div>
-                <span className="[font-family:var(--font-space-grotesk),Space_Grotesk,var(--font-cairo),Cairo,sans-serif] text-[11px] text-[#434655] font-medium">من إجمالي 5 نجوم</span>
-              </div>
-              <div className="flex-1 w-full flex flex-col gap-1.5">
-                {[5, 4, 3, 2, 1].map((n) => {
-                  const pct = count ? Math.round(((dist[n] || 0) / count) * 100) : 0
-                  return (
-                    <div key={n} className="flex items-center gap-2 text-[11px]">
-                      <span className="w-9 text-[#434655] font-medium">{n} نجوم</span>
-                      <div className="flex-1 h-2 bg-[#eceef0] rounded-[9999px] overflow-hidden"><div className="h-full bg-amber-500 rounded-[9999px]" style={{ width: `${pct}%` }} /></div>
-                      <span className="w-8 text-[#434655] font-bold text-left">{pct}%</span>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          )}
-          {p.reviews.length > 0 && (
-            <div className="flex gap-2 overflow-x-auto py-1 -mx-[1rem] px-[1rem] select-none mt-3 no-scrollbar">
-              {([["all", `الكل (${p.reviews.length})`], ["latest", "أحدث التقييمات"], ["five", `5 نجوم (${fives})`]] as const).map(([k, l]) => (
-                <button key={k} onClick={() => setFilter(k)} className={`shrink-0 px-3.5 py-1.5 rounded-[9999px] [font-family:var(--font-space-grotesk),Space_Grotesk,var(--font-cairo),Cairo,sans-serif] text-[10px] leading-[14px] tracking-[0.06em] font-[700] transition-all ${filter === k ? "bg-[#004ac6] text-[#ffffff] font-bold shadow-sm" : "bg-[#ffffff] text-[#191c1e] border border-[#c3c6d7]/30 font-medium hover:bg-[#eceef0]"}`}>{l}</button>
-              ))}
-            </div>
-          )}
-          <div className="flex flex-col gap-3 mt-3">
-            {shownReviews.map((r) => {
-              const name = r.user?.fullName || "مشتري"
-              return (
-                <div key={r._id || r.id} className="bg-[#ffffff] rounded-2xl p-[1rem] shadow-sm border border-[#c3c6d7]/30 flex flex-col gap-2.5">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-[9999px] bg-[#dbe1ff] text-[#00174b] flex items-center justify-center font-bold text-[14px]">{name.charAt(0)}</div>
-                      <span className="[font-family:var(--font-space-grotesk),Space_Grotesk,var(--font-cairo),Cairo,sans-serif] text-[12px] leading-[16px] tracking-[0.04em] font-[600] font-bold text-[#191c1e]">{name}</span>
-                    </div>
-                    <div className="flex flex-col items-end gap-1">
-                      <div className="flex text-amber-500">
-                        {[1, 2, 3, 4, 5].map((i) => (
-                          <span key={i} className="material-symbols-outlined text-[15px]" style={{ fontVariationSettings: `'FILL' ${i <= r.rating ? 1 : 0}` }}>star</span>
-                        ))}
-                      </div>
-                      <span className="text-[10px] text-[#737686] font-medium">{timeAgo(r.createdAt)}</span>
-                    </div>
-                  </div>
-                  {r.comment && <p className="[font-family:var(--font-jakarta),Plus_Jakarta_Sans,var(--font-cairo),Cairo,sans-serif] text-[14px] leading-[22px] tracking-[0em] font-[400] text-[#191c1e] leading-relaxed">{r.comment}</p>}
-                </div>
-              )
-            })}
-            {p.reviews.length === 0 && <p className="text-center [font-family:var(--font-jakarta),Plus_Jakarta_Sans,var(--font-cairo),Cairo,sans-serif] text-[14px] leading-[22px] tracking-[0em] font-[400] text-[#434655] py-[1rem]">لا توجد تقييمات بعد — كن أول من يقيّم هذا المنتج</p>}
-          </div>
-        </section>
       </div>
       {/* B: sticky buy bar, shown only after the main buy buttons scroll off screen */}
       {showSticky && !p.isOutOfStock && (
