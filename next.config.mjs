@@ -79,6 +79,11 @@ const nextConfig = {
         source: "/api/products/:path*",
         destination: `${backendUrl}/api/products/:path*`,
       },
+      // Product reviews (public write + admin moderation/blocks)
+      {
+        source: "/api/reviews/:path*",
+        destination: `${backendUrl}/api/reviews/:path*`,
+      },
       {
         source: "/api/carts/:path*",
         destination: `${backendUrl}/api/carts/:path*`,
