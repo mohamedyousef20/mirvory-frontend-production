@@ -79,7 +79,8 @@ const nextConfig = {
         source: "/api/products/:path*",
         destination: `${backendUrl}/api/products/:path*`,
       },
-      // Product reviews (public write + admin moderation/blocks)
+      // Product reviews (public write + admin moderation/blocks).
+      // Rebuild trigger: the reviews proxy must exist on the preview build.
       {
         source: "/api/reviews/:path*",
         destination: `${backendUrl}/api/reviews/:path*`,
