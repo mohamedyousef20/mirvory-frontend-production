@@ -98,8 +98,8 @@ function EditColorSizeManager({ color, language, onToggleAvailability, onRemove,
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="text-sm">{language === 'ar' ? 'اسم اللون' : 'Color name'}<Input value={color.name} onChange={e => onEdit({ name: e.target.value })} /></label>
-        <label className="text-sm">{language === 'ar' ? 'كود اللون HEX' : 'Color HEX'}<Input dir="ltr" value={color.value} onChange={e => onEdit({ value: e.target.value })} /></label>
+        <label className="text-sm">{language === 'ar' ? 'اسم اللون' : 'Color name'}<Input value={color.name} onChange={e => onEdit({ name: e.target.value })} placeholder={language === 'ar' ? 'مثال: الأحمر' : 'e.g. Red'} /></label>
+        <label className="text-sm">{language === 'ar' ? 'كود اللون HEX' : 'Color HEX'}<Input dir="ltr" value={color.value} onChange={e => onEdit({ value: e.target.value })} placeholder="#a31824" /></label>
         <div className="sm:col-span-2"><p className="text-sm mb-2">{language === 'ar' ? 'استبدال صورة هذا اللون (المقاسات تفضل محفوظة)' : 'Replace color image (sizes are kept)'}</p><ImageUploader onUpload={url => onEdit({ image: url })} /></div>
         <div className="flex gap-2"><Button type="button" variant="outline" size="sm" onClick={() => onMove(-1)}>{language === 'ar' ? 'تقديم ↑' : 'Move up'}</Button><Button type="button" variant="outline" size="sm" onClick={() => onMove(1)}>{language === 'ar' ? 'تأخير ↓' : 'Move down'}</Button></div>
       </div>
@@ -118,8 +118,8 @@ function EditColorSizeManager({ color, language, onToggleAvailability, onRemove,
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2">
             {color.sizes.map(({ size, quantity }) => (
               <div key={size} className="flex items-center gap-1.5 bg-white rounded-lg border border-slate-200 shadow-sm p-2">
-                <input aria-label={language === 'ar' ? 'اسم المقاس' : 'Size name'} defaultValue={size} onBlur={e => { onRenameSize(size, e.target.value); e.target.value = size; }} className="w-14 min-w-0 text-center text-sm border rounded px-1" />
-                <input type="number" min="0" value={quantity}
+                <input aria-label={language === 'ar' ? 'اسم المقاس' : 'Size name'} placeholder="43" defaultValue={size} onBlur={e => { onRenameSize(size, e.target.value); e.target.value = size; }} className="w-14 min-w-0 text-center text-sm border rounded px-1" />
+                <input type="number" min="0" value={quantity} placeholder={language === 'ar' ? 'الكمية' : 'Qty'}
                   onChange={e => onUpdateQty(size, Math.max(0, parseInt(e.target.value) || 0))}
                   className="w-14 text-center text-sm border border-slate-200 rounded-md px-1 py-0.5 focus:ring-1 focus:ring-primary focus:outline-none" />
                 <button type="button" onClick={() => onRemoveSize(size)}
@@ -956,7 +956,7 @@ export default function EditProductPage() {
                   <Input
                     value={colorInput.name}
                     onChange={(e) => setColorInput(prev => ({ ...prev, name: e.target.value }))}
-                    placeholder={ar ? 'اسم اللون' : 'Color name'}
+                    placeholder={ar ? 'اسم اللون — مثال: الأحمر' : 'Color name — e.g. Red'}
                     className="flex-1"
                   />
                   <Popover open={showColorPicker} onOpenChange={setShowColorPicker}>
