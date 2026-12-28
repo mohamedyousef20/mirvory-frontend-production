@@ -201,6 +201,7 @@ export default function EditProductPage() {
 
   const [colorImage, setColorImage] = useState('');
   const [showColorPicker, setShowColorPicker] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   const [newProduct, setNewProduct] = useState({
     title: '',
@@ -817,147 +818,160 @@ export default function EditProductPage() {
 
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Title */}
-            <div>
-              <Label htmlFor="title">
-                {ar ? 'عنوان المنتج' : 'Product Title'} *
-              </Label>
-              <Input
-                id="title"
-                name="title"
-                value={newProduct.title}
-                onChange={handleInputChange}
-                placeholder={ar ? 'أدخل عنوان المنتج' : 'Enter product title'}
-              />
-            </div>
-
-            {/* Description */}
-            <div>
-              <Label htmlFor="description">
-                {ar ? 'وصف المنتج' : 'Product Description'} *
-              </Label>
-              <Textarea
-                id="description"
-                name="description"
-                value={newProduct.description}
-                onChange={handleInputChange}
-                placeholder={ar ? 'أدخل وصف المنتج' : 'Enter product description'}
-                rows={4}
-              />
-            </div>
-
-            {/* Price */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <Label htmlFor="price">
-                  {ar ? 'السعر' : 'Price'} *
-                </Label>
-                <Input
-                  id="price"
-                  name="price"
-                  type="text"
-                  value={newProduct.price}
-                  onChange={handleNumberInputChange}
-                  placeholder="0.00"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="discountPercentage">
-                  {ar ? 'نسبة الخصم %' : 'Discount Percentage %'}
-                </Label>
-                <Input
-                  id="discountPercentage"
-                  name="discountPercentage"
-                  type="text"
-                  value={newProduct.discountPercentage}
-                  onChange={handleNumberInputChange}
-                  placeholder="0"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="discountedPrice">
-                  {ar ? 'السعر بعد الخصم' : 'Discounted Price'}
-                </Label>
-                <Input
-                  id="discountedPrice"
-                  name="discountedPrice"
-                  type="text"
-                  value={newProduct.discountedPrice}
-                  readOnly
-                  className="bg-gray-100"
-                />
-              </div>
-            </div>
-
-            {/* Category */}
-            <div>
-              <Label htmlFor="category">
-                {ar ? 'الفئة' : 'Category'} *
-              </Label>
-              <Select
-                value={newProduct.category}
-                onValueChange={(value) => handleSelectChange('category', value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={ar ? 'اختر الفئة' : 'Select category'} />
-                </SelectTrigger>
-                <SelectContent>
-                  {categories.map(cat => (
-                    <SelectItem key={cat._id} value={cat._id}>
-                      {cat.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Brand */}
-            <div>
-              <Label htmlFor="brand">
-                {ar ? 'العلامة التجارية' : 'Brand'}
-              </Label>
-              <Input
-                id="brand"
-                name="brand"
-                value={newProduct.brand}
-                onChange={handleInputChange}
-                placeholder={ar ? 'أدخل العلامة التجارية' : 'Enter brand'}
-              />
-            </div>
-
-            {isAdminUser && <TierFields ar={ar} tier={newProduct.tier} tierNote={newProduct.tierNote} onChange={(v) => setNewProduct(prev => ({ ...prev, ...v }))} />}
-
-            <div><Label htmlFor="tags">{ar ? 'كلمات البحث (بفاصلة إنجليزية)' : 'Tags (comma separated)'}</Label><Input id="tags" name="tags" value={newProduct.tags} onChange={handleInputChange} /></div>
-            {/* Video URL (optional) */}
-            <div>
-              <Label htmlFor="videoUrl">{ar ? 'رابط الفيديو (اختياري)' : 'Video URL (optional)'}</Label>
-              <input
-                id="videoUrl"
-                type="url"
-                value={newProduct.videoUrl}
-                onChange={(e) => setNewProduct(prev => ({ ...prev, videoUrl: e.target.value }))}
-                placeholder="https://www.youtube.com/watch?v=..."
-                className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-              <p className="text-xs text-muted-foreground mt-1">
-                {ar ? 'روابط YouTube — سيظهر الفيديو في صفحة المنتج' : 'YouTube links — video will appear on the product page'}
-              </p>
-            </div>
-
-            {/* v5: flat sizes removed — sizes are managed per-color in EditColorSizeManager below */}
-
-            {/* Colors */}
-            <div>
-              <Label>{ar ? 'الألوان' : 'Colors'}</Label>
+            {/* 1 — البيانات الأساسية */}
+            <section className="rounded-xl border border-slate-200 bg-white p-5">
+              <h2 className="mb-4 border-b border-slate-100 pb-2 text-lg font-bold text-slate-800">
+                {ar ? 'البيانات الأساسية' : 'Basic details'}
+              </h2>
               <div className="space-y-4">
-                <div className="flex gap-2 items-start">
+                <div>
+                  <Label htmlFor="title">
+                    {ar ? 'عنوان المنتج' : 'Product Title'} *
+                  </Label>
+                  <Input
+                    id="title"
+                    name="title"
+                    value={newProduct.title}
+                    onChange={handleInputChange}
+                    placeholder={ar ? 'أدخل عنوان المنتج' : 'Enter product title'}
+                  />
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div>
+                    <Label htmlFor="brand">
+                      {ar ? 'العلامة التجارية' : 'Brand'}
+                    </Label>
+                    <Input
+                      id="brand"
+                      name="brand"
+                      value={newProduct.brand}
+                      onChange={handleInputChange}
+                      placeholder={ar ? 'أدخل العلامة التجارية' : 'Enter brand'}
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="category">
+                      {ar ? 'الفئة' : 'Category'} *
+                    </Label>
+                    <Select
+                      value={newProduct.category}
+                      onValueChange={(value) => handleSelectChange('category', value)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder={ar ? 'اختر الفئة' : 'Select category'} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {categories.map(cat => (
+                          <SelectItem key={cat._id} value={cat._id}>
+                            {cat.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                {isAdminUser && <TierFields ar={ar} tier={newProduct.tier} tierNote={newProduct.tierNote} onChange={(v) => setNewProduct(prev => ({ ...prev, ...v }))} />}
+
+                <div>
+                  <Label htmlFor="description">
+                    {ar ? 'وصف المنتج' : 'Product Description'} *
+                  </Label>
+                  <Textarea
+                    id="description"
+                    name="description"
+                    value={newProduct.description}
+                    onChange={handleInputChange}
+                    placeholder={ar ? 'أدخل وصف المنتج' : 'Enter product description'}
+                    rows={5}
+                  />
+                </div>
+              </div>
+            </section>
+
+            {/* 2 — السعر والعرض */}
+            <section className="rounded-xl border border-slate-200 bg-white p-5">
+              <h2 className="mb-4 border-b border-slate-100 pb-2 text-lg font-bold text-slate-800">
+                {ar ? 'السعر والعرض' : 'Price & offer'}
+              </h2>
+              <div className="grid gap-4 md:grid-cols-3">
+                <div>
+                  <Label htmlFor="price">
+                    {ar ? 'السعر' : 'Price'} *
+                  </Label>
+                  <Input
+                    id="price"
+                    name="price"
+                    type="text"
+                    value={newProduct.price}
+                    onChange={handleNumberInputChange}
+                    placeholder="0.00"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="discountPercentage">
+                    {ar ? 'نسبة الخصم %' : 'Discount Percentage %'}
+                  </Label>
+                  <Input
+                    id="discountPercentage"
+                    name="discountPercentage"
+                    type="text"
+                    value={newProduct.discountPercentage}
+                    onChange={handleNumberInputChange}
+                    placeholder="0"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="discountedPrice">
+                    {ar ? 'السعر بعد الخصم' : 'Discounted Price'}
+                  </Label>
+                  <Input
+                    id="discountedPrice"
+                    name="discountedPrice"
+                    type="text"
+                    value={newProduct.discountedPrice}
+                    readOnly
+                    className="bg-gray-100"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <Label htmlFor="sellerPercentage">
+                  {ar ? 'عائد البائع لكل قطعة (جنيه)' : 'Seller payout per item (EGP)'}
+                </Label>
+                {/* step="any": the stored payout is computed from the price and can carry more than two decimals
+                    (the 9060 sits at 1725.504), and a 0.01 step made the browser reject the whole form. */}
+                <Input type="number" min="0" step="any" id="sellerPercentage" name="sellerPercentage" value={newProduct.sellerPercentage} onChange={handleInputChange} />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {ar ? 'المبلغ لكل قطعة بالجنيه، مش نسبة %' : 'Amount per item in EGP, not a percentage'}
+                </p>
+              </div>
+            </section>
+
+            {/* 3 — الألوان */}
+            <section className="rounded-xl border border-slate-200 bg-white p-5">
+              <h2 className="mb-1 border-b border-slate-100 pb-2 text-lg font-bold text-slate-800">
+                {ar ? 'الألوان' : 'Colours'}
+              </h2>
+              <p className="mb-4 mt-2 text-xs text-muted-foreground">
+                {ar ? 'كل لون ليه اسم، كود لون، صورة، ومقاساته بكمية كل مقاس. أول لون متاح هو اللي بيحدد الصورة الأساسية.' : 'Each colour has a name, a HEX code, an image and its own sizes with stock. The first available colour sets the main image.'}
+              </p>
+
+              <div className="mb-4 rounded-lg border border-dashed border-slate-300 bg-slate-50/70 p-3">
+                <p className="mb-2 text-sm font-semibold text-slate-700">
+                  {ar ? 'إضافة لون جديد' : 'Add a colour'}
+                </p>
+                <div className="flex flex-wrap items-start gap-2">
                   <Input
                     value={colorInput.name}
                     onChange={(e) => setColorInput(prev => ({ ...prev, name: e.target.value }))}
                     placeholder={ar ? 'اسم اللون — مثال: الأحمر' : 'Color name — e.g. Red'}
-                    className="flex-1"
+                    className="min-w-[200px] flex-1"
                   />
                   <Popover open={showColorPicker} onOpenChange={setShowColorPicker}>
                     <PopoverTrigger asChild>
@@ -966,6 +980,7 @@ export default function EditProductPage() {
                         variant="outline"
                         className="w-12 h-10"
                         style={{ backgroundColor: colorInput.value }}
+                        title={ar ? 'اختر كود اللون' : 'Pick the colour'}
                       />
                     </PopoverTrigger>
                     <PopoverContent>
@@ -982,93 +997,167 @@ export default function EditProductPage() {
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>
-
-                <div className="space-y-3">
-                  {newProduct.colors.map((color, index) => (
-                    <EditColorSizeManager
-                      key={index}
-                      color={color}
-                      language={language}
-                      onEdit={updates => editColor(index, updates)}
-                      onRenameSize={(oldSize, next) => renameSize(index, oldSize, next)}
-                      onMove={direction => moveColor(index, direction)}
-                      onToggleAvailability={() => toggleColorAvailability(color.value)}
-                      onRemove={() => removeColor(color.value, color.image)}
-                      onAddSize={(size, qty) => addSizeToColor(color.value, size, qty)}
-                      onRemoveSize={(size) => removeSizeFromColor(color.value, size)}
-                      onUpdateQty={(size, qty) => updateSizeQuantity(color.value, size, qty)}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Admin-specific fields */}
-            <div className="space-y-4 p-4 border rounded-lg bg-blue-50">
-              <h3 className="font-semibold text-blue-800">
-                {ar ? 'خيارات الأدمن' : 'Admin Options'}
-              </h3>
-
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  id="isFeatured"
-                  checked={newProduct.isFeatured}
-                  onChange={(e) => setNewProduct(prev => ({ ...prev, isFeatured: e.target.checked }))}
-                  className="w-4 h-4"
-                />
-                <Label htmlFor="isFeatured">
-                  {ar ? 'منتج مميز' : 'Featured Product'}
-                </Label>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {ar ? 'اكتب اسم اللون، اختار كوده من المربع الملوّن، ارفع صورة اللون، وبعدين اضغط + لإضافته. المقاسات بتتضاف بعد كده جوه بلوك اللون.' : 'Type the name, pick the colour from the swatch, upload the image, then press + to add it. Sizes are added inside the colour block afterwards.'}
+                </p>
               </div>
 
-              {isAdminUser && (
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  id="isTrusted"
-                  checked={newProduct.isTrusted}
-                  onChange={(e) => setNewProduct(prev => ({ ...prev, isTrusted: e.target.checked }))}
-                  className="w-4 h-4"
-                />
-                <Label htmlFor="isTrusted">
-                  {ar ? 'منتج موثوق' : 'Trusted Product'}
-                </Label>
+              <div className="space-y-3">
+                {newProduct.colors.map((color, index) => (
+                  <EditColorSizeManager
+                    key={index}
+                    color={color}
+                    language={language}
+                    onEdit={updates => editColor(index, updates)}
+                    onRenameSize={(oldSize, next) => renameSize(index, oldSize, next)}
+                    onMove={direction => moveColor(index, direction)}
+                    onToggleAvailability={() => toggleColorAvailability(color.value)}
+                    onRemove={() => removeColor(color.value, color.image)}
+                    onAddSize={(size, qty) => addSizeToColor(color.value, size, qty)}
+                    onRemoveSize={(size) => removeSizeFromColor(color.value, size)}
+                    onUpdateQty={(size, qty) => updateSizeQuantity(color.value, size, qty)}
+                  />
+                ))}
               </div>
-              )}
-
-              <div>
-                <Label htmlFor="status">
-                  {ar ? 'الحالة' : 'Status'}
-                </Label>
-                <Select
-                  value={newProduct.status}
-                  onValueChange={(value) => setNewProduct(prev => ({ ...prev, status: value as any, isApproved: value === 'available' }))}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="available">{ar ? 'متاح' : 'Available'}</SelectItem>
-                    <SelectItem value="pending">{ar ? 'قيد المراجعة' : 'Pending'}</SelectItem>
-                    <SelectItem value="deleted">{ar ? 'محذوف (إخفاء المنتج)' : 'Deleted (hidden)'}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <section className="grid gap-4 rounded-lg border p-4 md:grid-cols-2">
-              <h3 className="font-bold md:col-span-2">{ar ? 'الموافقة والعائد والمراجعة' : 'Approval, payout and review'}</h3>
-              <label className="text-sm">{ar ? 'عائد البائع بالجنيه (المبلغ لكل قطعة، مش نسبة %)' : 'Seller payout per item (EGP, not %)'}{/* step="any": the stored payout is computed from the price and can carry more than two decimals
-                (the 9060 sits at 1725.504), and a 0.01 step made the browser reject the whole form. */}
-              <Input type="number" min="0" step="any" name="sellerPercentage" value={newProduct.sellerPercentage} onChange={handleInputChange} /></label>
-              <label className="flex gap-2 items-center"><input type="checkbox" checked={newProduct.isApproved} onChange={e => setNewProduct(prev => ({ ...prev, isApproved: e.target.checked, status: e.target.checked ? 'available' : 'pending' }))} />{ar ? 'موافق عليه ومنشور' : 'Approved and published'}</label>
-              <label className="text-sm md:col-span-2">{ar ? 'سبب الرفض / ملاحظة المراجعة' : 'Rejection / review reason'}<Textarea name="rejectionReason" value={newProduct.rejectionReason} onChange={handleInputChange} /></label>
-              <label className="flex gap-2 items-center"><input type="checkbox" checked={newProduct.needsStockReview} onChange={e => setNewProduct(prev => ({ ...prev, needsStockReview: e.target.checked }))} />{ar ? 'يحتاج مراجعة المخزون' : 'Needs stock review'}</label>
-              <p className="text-sm text-muted-foreground md:col-span-2">{ar ? 'السعر بعد الخصم وإجمالي المخزون بيتحسبوا تلقائيًا. ترتيب الألوان بيحدد الصورة الأساسية: أول لون متاح. الصور القديمة مش بتتمسح من التخزين تلقائيًا.' : 'Discounted price and total stock are calculated. First available color sets the main image. Old image assets are not deleted automatically.'}</p>
-              <p className="text-sm text-muted-foreground md:col-span-2">{ar ? 'للقراءة فقط: البائع ومعرف المنتج والتواريخ والمبيعات والتقييمات، لأنها مرتبطة بالحسابات والطلبات والمراجعات.' : 'Read-only: seller, ID, timestamps, sales and ratings, which belong to account/order/review history.'}</p>
-              <div className="text-xs break-all md:col-span-2">ID: {String(id)} | {ar ? 'البائع' : 'Seller'}: {product?.seller?.vendorProfile?.storeName || product?.seller?.firstName || product?.seller?._id || '—'} | {ar ? 'المبيعات' : 'Sold'}: {product?.sold ?? 0} | {ar ? 'التقييم' : 'Rating'}: {product?.ratings?.average ?? 0} ({product?.ratings?.count ?? 0})</div>
             </section>
+
+            {/* 4 — الصور والفيديو */}
+            <section className="rounded-xl border border-slate-200 bg-white p-5">
+              <h2 className="mb-1 border-b border-slate-100 pb-2 text-lg font-bold text-slate-800">
+                {ar ? 'الصور والفيديو' : 'Images & video'}
+              </h2>
+              <p className="mb-4 mt-2 text-xs text-muted-foreground">
+                {ar ? 'صور المنتج بتتظبط من الألوان فوق — صورة واحدة لكل لون. الفيديو بيتحط هنا.' : 'Product images come from the colours above — one image per colour. The video goes here.'}
+              </p>
+              <div>
+                <Label htmlFor="videoUrl">{ar ? 'رابط الفيديو (اختياري)' : 'Video URL (optional)'}</Label>
+                <input
+                  id="videoUrl"
+                  type="url"
+                  value={newProduct.videoUrl}
+                  onChange={(e) => setNewProduct(prev => ({ ...prev, videoUrl: e.target.value }))}
+                  placeholder="https://www.youtube.com/watch?v=..."
+                  className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  {ar ? 'روابط YouTube — سيظهر الفيديو في صفحة المنتج' : 'YouTube links — video will appear on the product page'}
+                </p>
+              </div>
+            </section>
+
+            {/* 5 — إعدادات متقدمة (مطوية) */}
+            <section className="rounded-xl border border-slate-200 bg-white">
+              <button
+                type="button"
+                onClick={() => setShowAdvanced(v => !v)}
+                className="flex w-full items-center justify-between gap-3 p-5 text-start"
+              >
+                <span>
+                  <span className="block text-lg font-bold text-slate-800">
+                    {ar ? 'إعدادات متقدمة' : 'Advanced settings'}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    {ar ? 'حاجات نادرًا ما تتغير: الكلمات المفتاحية، الظهور، الحالة، والمراجعة' : 'Rarely changed: tags, visibility, status and review'}
+                  </span>
+                </span>
+                <span className="shrink-0 rounded-lg border border-slate-200 px-3 py-1 text-sm text-slate-600">
+                  {showAdvanced ? (ar ? 'إخفاء' : 'Hide') : (ar ? 'إظهار' : 'Show')}
+                </span>
+              </button>
+
+              {showAdvanced && (
+                <div className="space-y-5 border-t border-slate-100 p-5">
+                  <div>
+                    <Label htmlFor="tags">{ar ? 'كلمات البحث (بفاصلة إنجليزية)' : 'Tags (comma separated)'}</Label>
+                    <Input id="tags" name="tags" value={newProduct.tags} onChange={handleInputChange} placeholder={ar ? 'مثال: نايك, كوتشي, ميرور' : 'e.g. nike, sneakers, mirror'} />
+                  </div>
+
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <div className="rounded-lg border border-slate-200 p-3">
+                      <p className="mb-2 text-sm font-semibold text-slate-700">{ar ? 'الظهور' : 'Visibility'}</p>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="checkbox"
+                            id="isFeatured"
+                            checked={newProduct.isFeatured}
+                            onChange={(e) => setNewProduct(prev => ({ ...prev, isFeatured: e.target.checked }))}
+                            className="w-4 h-4"
+                          />
+                          <Label htmlFor="isFeatured">
+                            {ar ? 'منتج مميز' : 'Featured Product'}
+                          </Label>
+                        </div>
+
+                        {isAdminUser && (
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="checkbox"
+                              id="isTrusted"
+                              checked={newProduct.isTrusted}
+                              onChange={(e) => setNewProduct(prev => ({ ...prev, isTrusted: e.target.checked }))}
+                              className="w-4 h-4"
+                            />
+                            <Label htmlFor="isTrusted">
+                              {ar ? 'منتج موثوق' : 'Trusted Product'}
+                            </Label>
+                          </div>
+                        )}
+
+                        <div className="flex items-center gap-2">
+                          <input type="checkbox" id="isApproved" checked={newProduct.isApproved} onChange={e => setNewProduct(prev => ({ ...prev, isApproved: e.target.checked, status: e.target.checked ? 'available' : 'pending' }))} className="w-4 h-4" />
+                          <Label htmlFor="isApproved">{ar ? 'موافق عليه ومنشور' : 'Approved and published'}</Label>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="rounded-lg border border-slate-200 p-3">
+                      <p className="mb-2 text-sm font-semibold text-slate-700">{ar ? 'الحالة والمخزون' : 'Status & stock'}</p>
+                      <div className="space-y-3">
+                        <div>
+                          <Label htmlFor="status">
+                            {ar ? 'الحالة' : 'Status'}
+                          </Label>
+                          <Select
+                            value={newProduct.status}
+                            onValueChange={(value) => setNewProduct(prev => ({ ...prev, status: value as any, isApproved: value === 'available' }))}
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="available">{ar ? 'متاح' : 'Available'}</SelectItem>
+                              <SelectItem value="pending">{ar ? 'قيد المراجعة' : 'Pending'}</SelectItem>
+                              <SelectItem value="deleted">{ar ? 'محذوف (إخفاء المنتج)' : 'Deleted (hidden)'}</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <input type="checkbox" id="needsStockReview" checked={newProduct.needsStockReview} onChange={e => setNewProduct(prev => ({ ...prev, needsStockReview: e.target.checked }))} className="w-4 h-4" />
+                          <Label htmlFor="needsStockReview">{ar ? 'يحتاج مراجعة المخزون' : 'Needs stock review'}</Label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="rejectionReason">{ar ? 'سبب الرفض / ملاحظة المراجعة' : 'Rejection / review reason'}</Label>
+                    <Textarea id="rejectionReason" name="rejectionReason" value={newProduct.rejectionReason} onChange={handleInputChange} placeholder={ar ? 'اكتب سبب الرفض أو ملاحظة المراجعة' : 'Write the rejection reason or review note'} />
+                  </div>
+
+                  <div className="space-y-2 rounded-lg bg-slate-50 p-3">
+                    <p className="text-xs text-muted-foreground">
+                      {ar ? 'السعر بعد الخصم وإجمالي المخزون بيتحسبوا تلقائيًا. ترتيب الألوان بيحدد الصورة الأساسية: أول لون متاح. الصور القديمة مش بتتمسح من التخزين تلقائيًا.' : 'Discounted price and total stock are calculated. First available color sets the main image. Old image assets are not deleted automatically.'}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {ar ? 'للقراءة فقط: البائع ومعرف المنتج والتواريخ والمبيعات والتقييمات، لأنها مرتبطة بالحسابات والطلبات والمراجعات.' : 'Read-only: seller, ID, timestamps, sales and ratings, which belong to account/order/review history.'}
+                    </p>
+                    <div className="text-xs break-all">ID: {String(id)} | {ar ? 'البائع' : 'Seller'}: {product?.seller?.vendorProfile?.storeName || product?.seller?.firstName || product?.seller?._id || '—'} | {ar ? 'المبيعات' : 'Sold'}: {product?.sold ?? 0} | {ar ? 'التقييم' : 'Rating'}: {product?.ratings?.average ?? 0} ({product?.ratings?.count ?? 0})</div>
+                  </div>
+                </div>
+              )}
+            </section>
+
             {/* Submit buttons */}
             <div className="flex gap-4">
               <Button type="submit" disabled={saving}>
