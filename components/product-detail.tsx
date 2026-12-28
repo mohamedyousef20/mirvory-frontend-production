@@ -18,7 +18,6 @@ import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -37,7 +36,7 @@ import {
   Play,
 } from "lucide-react"
 import { toast } from "sonner"
-import { cartService, productService, ratingService, wishlistService } from "@/lib/api"
+import { cartService, productService, wishlistService } from "@/lib/api"
 import { addToGuestCart } from "@/lib/guestCart"
 import RatingStars from "@/components/Rating/RatingStars"
 import { Separator } from "@/components/ui/separator"
@@ -165,15 +164,6 @@ interface Product {
   videoUrl?: string
 }
 
-interface Review {
-  id: string
-  _id?: string
-  rating: number
-  comment?: string
-  user?: { _id?: string; fullName: string | null }
-  createdAt: string
-}
-
 interface RelatedProduct {
   _id: string
   title: string
@@ -211,15 +201,6 @@ const ProductDetail = ({ productId, initialProduct }: { productId: string; initi
   const [relatedProducts, setRelatedProducts] = useState<RelatedProduct[]>([])
   const [isFavorite, setIsFavorite] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [reviews, setReviews] = useState<Review[]>([])
-  const [userRatingId, setUserRatingId] = useState<string | null>(null)
-  const [ratingInput, setRatingInput] = useState(0)
-  const [commentInput, setCommentInput] = useState('')
-  const [isSubmittingReview, setIsSubmittingReview] = useState(false)
-  const [isLoadingReviews, setIsLoadingReviews] = useState(false)
-  const [deletingReviewId, setDeletingReviewId] = useState<string | null>(null)
-  const userId = user?._id || null
-  const reviewFormRef = useRef<HTMLFormElement | null>(null)
 
   // v5: a color's sizes are ONLY the sizes stored inside that color
   const getSizesForColor = useCallback(
@@ -475,83 +456,6 @@ const ProductDetail = ({ productId, initialProduct }: { productId: string; initi
     }
   }, [productId, isFavorite, language, isLoggedIn])
 
-  const fetchRatings = useCallback(async () => {
-    try {
-      setIsLoadingReviews(true)
-      const res = await ratingService.getProductRatings(productId)
-      setReviews(res?.data?.data || [])
-    } catch {
-      toast.error(language === 'ar' ? 'فشل تحميل التقييمات' : 'Failed to load reviews')
-    } finally {
-      setIsLoadingReviews(false)
-    }
-  }, [productId, language])
-
-  useEffect(() => { if (productId) fetchRatings() }, [productId, fetchRatings])
-
-  useEffect(() => {
-    if (!userId) { setUserRatingId(null); setRatingInput(0); setCommentInput(''); return }
-    const existing = reviews.find(r => r?.user?._id === userId)
-    if (existing) {
-      setUserRatingId(existing._id || null)
-      setRatingInput(existing.rating)
-      setCommentInput(existing.comment || '')
-    } else {
-      setUserRatingId(null); setRatingInput(0); setCommentInput('')
-    }
-  }, [userId, reviews])
-
-  const handleEditReview = useCallback((review: Review) => {
-    if (!review._id) { toast.error(language === 'ar' ? 'تعذر العثور على التقييم' : 'Could not find review'); return }
-    setUserRatingId(review._id)
-    setRatingInput(review.rating)
-    setCommentInput(review.comment || '')
-    reviewFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    toast.info(language === 'ar' ? 'يمكنك الآن تعديل تقييمك' : 'You can now edit your review')
-  }, [language])
-
-  const handleSubmitReview = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    if (!user) { toast.error(language === 'ar' ? 'يرجى تسجيل الدخول' : 'Please log in'); return }
-    if (!ratingInput) { toast.error(language === 'ar' ? 'يرجى اختيار تقييم' : 'Please select a rating'); return }
-    setIsSubmittingReview(true)
-    try {
-      const payload = { rating: ratingInput, comment: commentInput.trim() || undefined }
-      if (userRatingId) {
-        await ratingService.updateRating(productId, userRatingId, payload)
-        toast.success(language === 'ar' ? 'تم تحديث تقييمك' : 'Review updated')
-      } else {
-        await ratingService.createRating(productId, payload)
-        toast.success(language === 'ar' ? 'تم إضافة تقييمك' : 'Review submitted')
-      }
-      await fetchRatings()
-    } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        (language === 'ar' ? 'فشل حفظ التقييم' : 'Failed to save review')
-      toast.error(msg)
-    } finally {
-      setIsSubmittingReview(false)
-    }
-  }
-
-  const handleDeleteReview = useCallback(async (ratingId?: string) => {
-    const targetId = ratingId || userRatingId
-    if (!targetId) { toast.error(language === 'ar' ? 'لم يتم العثور على التقييم' : 'Review not found'); return }
-    if (!confirm(language === 'ar' ? 'هل أنت متأكد من حذف هذا التقييم؟' : 'Delete this review?')) return
-    setDeletingReviewId(targetId)
-    try {
-      await ratingService.deleteRating(productId, targetId)
-      toast.success(language === 'ar' ? 'تم حذف التقييم' : 'Review deleted')
-      if (targetId === userRatingId) { setRatingInput(0); setCommentInput(''); setUserRatingId(null) }
-      await fetchRatings()
-    } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        (language === 'ar' ? 'فشل حذف التقييم' : 'Failed to delete review')
-      toast.error(msg)
-    } finally {
-      setDeletingReviewId(null)
-    }
-  }, [userRatingId, productId, language, fetchRatings])
 
   if (isLoading) return <MirvoryPageLoader text={language === "ar" ? "جاري التحميل..." : "Loading..."} />
 
@@ -593,38 +497,13 @@ const ProductDetail = ({ productId, initialProduct }: { productId: string; initi
         maxQty={maxQty}
         isFavorite={isFavorite}
         isOutOfStock={isOutOfStock}
-        reviews={reviews}
         onColor={handleColorSelect}
         onSize={handleSizeSelect}
         onQuantity={handleQuantityChange}
         onAddToCart={addToCartHandler}
         onBuyNow={handleBuyNow}
         onToggleFavorite={toggleWishlist}
-        onWriteReview={() => document.getElementById("m3-review-form")?.scrollIntoView({ behavior: "smooth", block: "center" })}
       />
-      <form id="m3-review-form" dir="rtl" onSubmit={handleSubmitReview} className="md:hidden mx-m3-margin mb-24 bg-m3-surface-container-lowest rounded-2xl p-m3-space-md shadow-sm flex flex-col gap-m3-space-sm">
-        <h3 className="font-m3-headline-md text-m3-headline-md text-m3-on-surface">{userRatingId ? "تعديل تقييمك" : "أضف تقييمك"}</h3>
-        {!isLoggedIn ? (
-          <p className="font-m3-body-sm text-m3-body-sm text-m3-on-surface-variant">سجّل الدخول لإضافة تقييمك.</p>
-        ) : (
-          <>
-            <div className="flex gap-1 text-amber-500">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <button type="button" key={i} aria-label={`${i} نجوم`} onClick={() => setRatingInput(i)}>
-                  <span className="material-symbols-outlined text-[28px]" style={{ fontVariationSettings: `'FILL' ${i <= ratingInput ? 1 : 0}` }}>star</span>
-                </button>
-              ))}
-            </div>
-            <textarea value={commentInput} onChange={(e) => setCommentInput(e.target.value)} rows={3} placeholder="اكتب رأيك (اختياري)" className="w-full rounded-xl bg-m3-surface-container-low p-3 font-m3-body-md text-m3-body-md text-m3-on-surface outline-none" />
-            <div className="flex gap-2">
-              <button type="submit" disabled={isSubmittingReview} className="flex-1 h-11 rounded-xl bg-m3-primary text-m3-on-primary font-m3-label-lg text-m3-label-lg font-bold disabled:opacity-60">{isSubmittingReview ? "جارٍ الحفظ..." : "حفظ التقييم"}</button>
-              {userRatingId && (
-                <button type="button" onClick={() => handleDeleteReview()} className="h-11 px-4 rounded-xl bg-m3-error-container text-m3-on-error-container font-m3-label-md text-m3-label-md font-bold">حذف</button>
-              )}
-            </div>
-          </>
-        )}
-      </form>
       <div className="hidden md:block">
     <div className="container mx-auto px-4 py-8" dir={language === "ar" ? "rtl" : "ltr"}>
       <Breadcrumb className="mb-6">
@@ -903,10 +782,9 @@ const ProductDetail = ({ productId, initialProduct }: { productId: string; initi
 
       <div className="mt-12" id="product-video-section">
         <Tabs defaultValue={product.videoUrl ? "video" : "description"} className={language === "ar" ? "dir-rtl" : "dir-ltr"}>
-          <TabsList className={`grid w-full ${product.videoUrl ? 'grid-cols-4' : 'grid-cols-3'}`}>
+          <TabsList className={`grid w-full ${product.videoUrl ? 'grid-cols-3' : 'grid-cols-2'}`}>
             <TabsTrigger value="description">{language === "ar" ? "الوصف" : "Description"}</TabsTrigger>
             <TabsTrigger value="specifications">{language === "ar" ? "المواصفات" : "Specifications"}</TabsTrigger>
-            <TabsTrigger value="reviews">{language === "ar" ? "التقييمات" : "Reviews"}</TabsTrigger>
             {product.videoUrl && (
               <TabsTrigger value="video" className="flex items-center gap-1.5 text-red-600 font-bold data-[state=active]:bg-red-50">
                 <Play className="w-4 h-4 fill-red-500 text-red-500" />
@@ -956,64 +834,6 @@ const ProductDetail = ({ productId, initialProduct }: { productId: string; initi
             </div>
           </TabsContent>
 
-          <TabsContent value="reviews">
-            <div className="p-4 space-y-8">
-              <div className="grid gap-4 md:grid-cols-[1fr_1.5fr]">
-                <Card className="bg-muted/40">
-                  <CardContent className="p-6 space-y-4">
-                    <div>
-                      <p className="text-sm text-muted-foreground">{language === "ar" ? "متوسط التقييم" : "Average rating"}</p>
-                      <div className="flex items-center gap-3">
-                        <span className="text-4xl font-bold">{(product.ratings?.average || 0).toFixed(1)}</span>
-                        <RatingStars rating={product.ratings?.average || 0} size={20} showEmptyStars className="text-yellow-400" />
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="p-6">
-                    <form ref={reviewFormRef} className="space-y-4" onSubmit={handleSubmitReview}>
-                      <div className="flex items-center justify-between">
-                        <h3 className="font-medium">
-                          {userRatingId
-                            ? (language === "ar" ? "تعديل تقييمك" : "Update your review")
-                            : (language === "ar" ? "أضف تقييمك" : "Add your review")}
-                        </h3>
-                        {userRatingId && (
-                          <Button type="button" variant="ghost" size="sm" onClick={() => handleDeleteReview()}
-                            disabled={!!deletingReviewId} className="text-red-500 hover:text-red-700 hover:bg-red-50">
-                            {deletingReviewId ? (language === "ar" ? "جاري الحذف..." : "Deleting...") : (language === "ar" ? "حذف التقييم" : "Delete review")}
-                          </Button>
-                        )}
-                      </div>
-                      <div className="space-y-2">
-                        <Label>{language === "ar" ? "تقييمك" : "Your rating"}</Label>
-                        <RatingStars rating={ratingInput} interactive onChange={(v: number) => setRatingInput(v)} size={32} />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="review-comment">{language === "ar" ? "تعليقك" : "Your comment"}</Label>
-                        <Textarea
-                          id="review-comment"
-                          placeholder={language === "ar" ? "شارك تجربتك" : "Share your experience"}
-                          value={commentInput}
-                          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setCommentInput(e.target.value)}
-                          rows={4}
-                        />
-                      </div>
-                      <Button type="submit" disabled={isSubmittingReview || isLoadingReviews} className="w-full">
-                        {isSubmittingReview
-                          ? (language === "ar" ? "جاري الحفظ..." : "Saving...")
-                          : userRatingId
-                            ? (language === "ar" ? "تحديث التقييم" : "Update review")
-                            : (language === "ar" ? "إرسال التقييم" : "Submit review")}
-                      </Button>
-                    </form>
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
-          </TabsContent>
         </Tabs>
       </div>
 
