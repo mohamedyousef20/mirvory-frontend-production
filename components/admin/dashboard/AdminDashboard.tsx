@@ -2,6 +2,7 @@
 import { ControlPanelNav } from "@/components/dashboard/ControlPanelNav";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ReviewsTab } from "./ReviewsTab";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { useAdminDashboard } from "@/hooks/useAdminDashboard";
@@ -69,6 +70,7 @@ const TAB_ITEMS = (isArabic: boolean, t: TranslateFunction) => [{ value: "overvi
 { value: "complaints", label: isArabic ? "الشكاوى" : "Complaints" },
 { value: "returns", label: isArabic ? "طلبات الإرجاع" : "Returns" },
 { value: "product-requests", label: isArabic ? "طلبات المنتجات" : "Product Requests" },
+{ value: "reviews", label: isArabic ? "تقييمات المنتجات" : "Product Reviews" },
 { value: "loyalty", label: isArabic ? "برنامج الولاء" : "Loyalty" },
 { value: "analytics", label: isArabic ? "التحليلات" : "Analytics" },
 { value: "behavior", label: isArabic ? "سلوك المشترين" : "Buyer Behavior" },
@@ -316,6 +318,9 @@ export function AdminDashboard() {
         <main className="cp-main" id="dashboard-content">
           <div className="cp-section-bar"><div><p className="cp-eyebrow">{isArabic ? "لوحة التحكم" : "CONTROL PANEL"}</p><h2>{tabItems.find(item => item.value === activeTab)?.label}</h2></div><div className="cp-section-tools"><PushNotificationToggle /><Link href="/admin/notifications" className="cp-notify-link">{isArabic ? "إرسال إشعار" : "Send notification"}</Link></div></div>
         {/* Tab Contents — من غير أي تغيير */}
+        <TabsContent value="reviews">
+          <ReviewsTab ar={isArabic} />
+        </TabsContent>
         <TabsContent value="overview">
           <OverviewTab
             orders={orders}

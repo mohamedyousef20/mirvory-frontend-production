@@ -1,13 +1,14 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { reviewService } from "@/lib/api"
 import { LayoutDashboard, ShoppingBag, Package, Users, ChartNoAxesCombined, Settings2, Search, ChevronLeft } from "lucide-react"
 
 type Item = { value: string; label: string }
 const groups = [
-  { ar: "المتابعة", en: "Workspace", values: ["overview", "orders", "returns", "complaints", "product-requests"] },
+  { ar: "المتابعة", en: "Workspace", values: ["overview", "orders", "returns", "complaints", "product-requests", "reviews"] },
   { ar: "الكتالوج", en: "Catalog", values: ["products", "inventory", "categories", "vendors", "users"] },
   { ar: "التسويق", en: "Marketing", values: ["coupons", "offers", "promotions", "announcements", "loyalty"] },
   { ar: "التقارير والإعدادات", en: "Reports & settings", values: ["analytics", "behavior", "transactions", "shipping-settings", "pickup"] },
@@ -16,6 +17,15 @@ const iconFor = (value: string) => value === "overview" ? LayoutDashboard : ["or
 
 export function ControlPanelNav({ items, active, onChange, ar = true }: { items: Item[]; active: string; onChange: (value: string) => void; ar?: boolean }) {
   const [search, setSearch] = useState("")
+  // Reviews waiting for approval: the one thing on this panel that needs a decision from him.
+  const [reviewCount, setReviewCount] = useState(0)
+  useEffect(() => {
+    let alive = true
+    const load = () => reviewService.pendingCount().then((r: any) => { if (alive) setReviewCount(Number(r?.data?.count) || 0) }).catch(() => {})
+    load()
+    const id = setInterval(load, 60000)
+    return () => { alive = false; clearInterval(id) }
+  }, [])
   const selected = items.find(item => item.value === active)
   return <>
     <div className="cp-mobile-nav lg:hidden">
@@ -38,7 +48,7 @@ export function ControlPanelNav({ items, active, onChange, ar = true }: { items:
           if (!matches.length) return null
           return <div key={group.en} className="cp-nav-group"><p>{ar ? group.ar : group.en}</p>{matches.map(item => {
             const Icon = iconFor(item.value)
-            return <TabsTrigger key={item.value} value={item.value} className="cp-nav-item"><Icon size={18} /><span>{item.label}</span>{active === item.value && <ChevronLeft size={14} className="cp-nav-chevron" />}</TabsTrigger>
+            return <TabsTrigger key={item.value} value={item.value} className="cp-nav-item"><Icon size={18} /><span>{item.label}</span>{item.value === "reviews" && reviewCount > 0 && <span className="ms-auto rounded-full bg-rose-600 px-2 py-0.5 text-[11px] font-extrabold text-white">{reviewCount}</span>}{active === item.value && <ChevronLeft size={14} className="cp-nav-chevron" />}</TabsTrigger>
           })}</div>
         })}
         {!items.some(item => item.label.toLowerCase().includes(search.trim().toLowerCase())) && <p className="p-3 text-sm text-slate-500">{ar ? "مفيش قسم بالاسم ده" : "No matching section"}</p>}
