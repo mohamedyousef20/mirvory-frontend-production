@@ -1,7 +1,6 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { toast } from "sonner"
 import { reviewService } from "@/lib/api"
 
 type Review = { _id: string; name: string; rating: number; comment: string; createdAt: string }
@@ -32,17 +31,26 @@ export function ProductReviews({ productId }: { productId: string }) {
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
   const [form, setForm] = useState({ name: "", contact: "", rating: 5, comment: "" })
+  const [error, setError] = useState("")
 
   const load = useCallback(() => {
-    reviewService
-      .getProductReviews(productId)
-      .then((r: any) => {
-        const d = r?.data || {}
-        setReviews(Array.isArray(d.reviews) ? d.reviews : [])
-        setSummary(d.summary || { average: 0, count: 0 })
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false))
+    try {
+      const request = reviewService?.getProductReviews(productId)
+      if (!request || typeof request.then !== "function") {
+        setLoading(false)
+        return
+      }
+      request
+        .then((r: any) => {
+          const d = r?.data || {}
+          setReviews(Array.isArray(d.reviews) ? d.reviews : [])
+          setSummary(d.summary || { average: 0, count: 0 })
+        })
+        .catch(() => {})
+        .finally(() => setLoading(false))
+    } catch {
+      setLoading(false)
+    }
   }, [productId])
 
   useEffect(() => {
@@ -64,10 +72,9 @@ export function ProductReviews({ productId }: { productId: string }) {
       setSent(true)
       setOpen(false)
       setForm({ name: "", contact: "", rating: 5, comment: "" })
-      toast.success("تم إرسال تقييمك، هيظهر على الموقع بعد المراجعة.")
-    } catch (error: any) {
-      const message = error?.response?.data?.message || "حصلت مشكلة، جرب تاني."
-      toast.error(message)
+      setError("")
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "حصلت مشكلة، جرب تاني.")
     } finally {
       setSending(false)
     }
@@ -170,6 +177,7 @@ export function ProductReviews({ productId }: { productId: string }) {
                 className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-3 text-sm outline-none focus:border-[#004ac6]"
               />
             </label>
+            {error && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm font-bold text-rose-700">{error}</p>}
             <div className="flex items-center justify-between gap-3">
               <span className="text-[11px] text-slate-500">بحد أقصى 1000 حرف — ممنوع الروابط.</span>
               <button
