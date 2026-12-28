@@ -931,6 +931,25 @@ export const loyaltyService = {
     api.post('/api/loyalty/admin/adjust', data),
 };
 
+// ── Product reviews (public write, admin moderation + blocks) ───────────────
+export const reviewService = {
+  // Public: approved reviews + average/count for one product
+  getProductReviews: (productId: string) => api.get(`/api/reviews/product/${productId}`),
+
+  // Public: a visitor leaves a review; it stays pending until an admin approves it
+  createReview: (data: { productId: string; name: string; contact?: string; rating: number; comment: string }) =>
+    api.post('/api/reviews', data),
+
+  // Admin
+  listReviews: (params?: { status?: string; page?: number; limit?: number }) => api.get('/api/reviews', { params }),
+  pendingCount: () => api.get('/api/reviews/pending-count'),
+  setStatus: (id: string, status: 'pending' | 'approved' | 'rejected') => api.patch(`/api/reviews/${id}`, { status }),
+  remove: (id: string) => api.delete(`/api/reviews/${id}`),
+  block: (id: string, reason: string) => api.post(`/api/reviews/${id}/block`, { reason }),
+  listBlocks: () => api.get('/api/reviews/blocks'),
+  unblock: (id: string) => api.delete(`/api/reviews/blocks/${id}`),
+};
+
 // Export all services
 export const apiServices = {
   api,
@@ -953,7 +972,8 @@ export const apiServices = {
   adminDashboardService,
   complaintService,
   unavailableProductRequestService,
-  loyaltyService
+  loyaltyService,
+  reviewService
 };
 
 export default apiServices;
