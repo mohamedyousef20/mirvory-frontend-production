@@ -966,36 +966,44 @@ export default function EditProductPage() {
                 <p className="mb-2 text-sm font-semibold text-slate-700">
                   {ar ? 'إضافة لون جديد' : 'Add a colour'}
                 </p>
-                <div className="flex flex-wrap items-start gap-2">
-                  <Input
-                    value={colorInput.name}
-                    onChange={(e) => setColorInput(prev => ({ ...prev, name: e.target.value }))}
-                    placeholder={ar ? 'اسم اللون — مثال: الأحمر' : 'Color name — e.g. Red'}
-                    className="min-w-[200px] flex-1"
-                  />
-                  <Popover open={showColorPicker} onOpenChange={setShowColorPicker}>
-                    <PopoverTrigger asChild>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="w-12 h-10"
-                        style={{ backgroundColor: colorInput.value }}
-                        title={ar ? 'اختر كود اللون' : 'Pick the colour'}
-                      />
-                    </PopoverTrigger>
-                    <PopoverContent>
-                      <ChromePicker
-                        color={colorInput.value}
-                        onChange={handleColorChange}
-                      />
-                    </PopoverContent>
-                  </Popover>
-                  <ImageUploader
-                    onUpload={(url) => setColorImage(url)}
-                  />
-                  <Button type="button" onClick={addColor}>
-                    <Plus className="h-4 w-4" />
-                  </Button>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-2">
+                  <div className="order-1 w-full sm:order-none sm:flex-1">
+                    <Label className="mb-1 block text-xs sm:hidden">{ar ? 'اسم اللون' : 'Color name'}</Label>
+                    <Input
+                      value={colorInput.name}
+                      onChange={(e) => setColorInput(prev => ({ ...prev, name: e.target.value }))}
+                      placeholder={ar ? 'اسم اللون — مثال: الأحمر' : 'Color name — e.g. Red'}
+                      className="w-full"
+                    />
+                  </div>
+                  <div className="order-3 flex items-start gap-2 sm:order-none">
+                    <Popover open={showColorPicker} onOpenChange={setShowColorPicker}>
+                      <PopoverTrigger asChild>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="w-12 h-10 shrink-0"
+                          style={{ backgroundColor: colorInput.value }}
+                          title={ar ? 'اختر كود اللون' : 'Pick the colour'}
+                        />
+                      </PopoverTrigger>
+                      <PopoverContent>
+                        <ChromePicker
+                          color={colorInput.value}
+                          onChange={handleColorChange}
+                        />
+                      </PopoverContent>
+                    </Popover>
+                    <Button type="button" onClick={addColor} className="shrink-0 gap-1">
+                      <Plus className="h-4 w-4" />
+                      <span className="text-xs sm:hidden">{ar ? 'إضافة اللون' : 'Add colour'}</span>
+                    </Button>
+                  </div>
+                  <div className="order-2 w-full sm:order-none sm:w-auto">
+                    <ImageUploader
+                      onUpload={(url) => setColorImage(url)}
+                    />
+                  </div>
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground">
                   {ar ? 'اكتب اسم اللون، اختار كوده من المربع الملوّن، ارفع صورة اللون، وبعدين اضغط + لإضافته. المقاسات بتتضاف بعد كده جوه بلوك اللون.' : 'Type the name, pick the colour from the swatch, upload the image, then press + to add it. Sizes are added inside the colour block afterwards.'}
