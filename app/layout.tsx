@@ -93,7 +93,7 @@ export default async function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){var d=document.documentElement;function ok(){d.classList.add('msf-ready')}try{if(document.fonts&&document.fonts.load){document.fonts.load('24px \"Material Symbols Outlined\"').then(function(f){if(f&&f.length)ok()},function(){})}else ok()}catch(e){ok()}})()",
+              "(function(){var d=document.documentElement;function ok(){d.classList.add('msf-ready')}function safe(){try{ok()}catch(e){}}try{if(document.fonts&&document.fonts.ready){document.fonts.ready.then(safe,safe)}else{safe()}}catch(e){safe()}setTimeout(safe,1200)})()",
           }}
         />
       </head>
