@@ -9,6 +9,16 @@ import { MODELS } from "@/lib/seo-models"
 
 const egp = (n: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Math.round(n))
 
+// Sizes live inside each colour, so a model can have 41 and 44 in one colour and 43 in another.
+// Printing the union reads like "this model comes in 41-45", which is not what a buyer gets,
+// so a model whose colours differ says the sizes depend on the colour instead.
+const sizesUniform = (colors: any[]): boolean => {
+  const sets = (Array.isArray(colors) ? colors : [])
+    .map((c: any) => (c?.sizes ?? []).filter((s: any) => (s?.quantity ?? 0) > 0).map((s: any) => String(s.size)).sort().join(","))
+    .filter(Boolean)
+  return new Set(sets).size <= 1
+}
+
 const openSizesOf = (colors: any[]): string[] =>
   Array.from(
     new Set(
@@ -44,6 +54,7 @@ export async function CatalogIndex({
             const hasDiscount = (p.discountPercentage ?? 0) > 0
             const unit = hasDiscount ? (p.discountedPrice ?? p.price) : p.price
             const sizes = openSizesOf(p.colors)
+            const uniform = sizesUniform(p.colors)
             // Sizes are per colour, so a model's list is what is in stock across its colours.
             const colorCount = Array.isArray(p.colors) ? p.colors.length : 0
             return (
@@ -60,9 +71,11 @@ export async function CatalogIndex({
                     {hasDiscount && <span className="text-[12px] text-slate-400 line-through">{egp(p.price)} ج.م</span>}
                   </div>
                   <p className="text-[12px] text-slate-500">
-                    {sizes.length > 0
-                      ? `المقاسات المتاحة: ${sizes.join("، ")}${colorCount > 1 ? " (حسب اللون)" : ""}`
-                      : "المقاسات: اسألنا على واتساب"}
+                    {sizes.length === 0
+                      ? "المقاسات: اسألنا على واتساب"
+                      : uniform || colorCount <= 1
+                        ? `المقاسات المتاحة: ${sizes.join("، ")}`
+                        : "المقاسات تختلف حسب اللون — شوف المقاسات في صفحة المنتج"}
                   </p>
                 </div>
               </li>

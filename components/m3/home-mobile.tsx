@@ -34,7 +34,25 @@ export function HomeMobile() {
       if (d) setFree({ enabled: Boolean(d.freeShippingEnabled), min: Number(d.freeShippingMinimum) || 0 })
     }).catch(() => {})
     announcementService.getMainAnnouncements().then((r: any) => setSlides(list(r.data).filter((a) => a.image))).catch(() => {})
-    categoryService.getCategories().then((r: any) => setCats(list(r.data))).catch(() => {})
+    categoryService
+      .getCategories()
+      .then(async (r: any) => {
+        const all = list(r.data)
+        // A category with nothing in it is an empty shelf: don't offer it in the chips.
+        const checked = await Promise.all(
+          all.map(async (c: any) => {
+            try {
+              const pr = await productService.getProductsByCategory(c._id, { limit: 1, page: 1 })
+              const n = pr?.data?.pagination?.total ?? 0
+              return n > 0 ? c : null
+            } catch {
+              return null
+            }
+          }),
+        )
+        setCats(checked.filter(Boolean) as any[])
+      })
+      .catch(() => {})
     productService.getBestSellers(8).then((r: any) => setBest(list(r.data))).catch(() => {})
     offerService.getActiveOffers().then((r: any) => setOffers(list(r.data))).catch(() => {})
   }, [])

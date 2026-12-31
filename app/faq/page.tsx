@@ -15,7 +15,7 @@ const faqCategories = [
         icon: HelpCircle,
         faqs: [
             {
-                qAr: "ما هي منصة ميرفورى (Mirvory)؟",
+                qAr: "ما هي ميرفورى؟",
                 qEn: "What is Mirvory?",
                 aAr: "متجر مصري بنبيع فيه كوتشيات ميرور وأوريجنال. إحنا اللي بنجيب المنتجات وبنشحنها وبنستقبل الإرجاع — مش وسيط بين تجار. كل موديل مكتوب عليه درجته (ميرور أو أوريجنال) وسعره ومقاساته المتاحة، وتقدر تعاين وتجرب المقاس قبل ما تدفع.",
                 aEn: "An Egyptian store selling mirror and original sneakers. We buy the products, ship them and handle returns ourselves - we are not an intermediary between sellers. Every model states its grade (mirror or original), price and available sizes, and you can inspect and try the size before paying."

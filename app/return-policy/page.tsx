@@ -165,20 +165,20 @@ export default function ReturnPolicyPage() {
                     >
                         <li>
                             {isArabic
-                                ? "قم بتسجيل الدخول إلى حسابك."
-                                : "Sign in to your account."}
+                                ? "افتح صفحة الإرجاع من هنا، واكتب رقم الطلب ورقم الموبايل اللي طلبت بيهم — مش محتاج حساب."
+                                : "Open the returns page here and enter your order number and phone - no account needed."}
                         </li>
 
                         <li>
                             {isArabic
-                                ? "انتقل إلى صفحة الطلبات."
-                                : "Go to your orders page."}
+                                ? "اختار المنتج اللي عايز ترجّعه أو تستبدله."
+                                : "Pick the item you want to return or exchange."}
                         </li>
 
                         <li>
                             {isArabic
-                                ? "اختر الطلب المطلوب إرجاعه أو استبداله."
-                                : "Select the order you wish to return or exchange."}
+                                ? "لو عندك حساب، تقدر تدخل من «طلباتي» وتختار الطلب من هناك بدل رقم الطلب."
+                                : "If you have an account, you can sign in and pick the order from your orders page instead."}
                         </li>
 
                         <li>

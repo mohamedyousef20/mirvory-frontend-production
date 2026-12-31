@@ -59,6 +59,13 @@ export default async function ModelPage({ params }: { params: Promise<{ model: s
   const sizes = Array.from(
     new Set(colors.flatMap((c) => (c?.sizes ?? []).filter((s: any) => (s?.quantity ?? 0) > 0).map((s: any) => String(s.size)))),
   ).sort()
+  // Same rule as the catalogue cards: a union of sizes across colours reads like a range the
+  // model does not actually come in, so only a uniform set is printed as the model's sizes.
+  const sizesPerColorUniform = new Set(
+    colors
+      .map((c: any) => (c?.sizes ?? []).filter((s: any) => (s?.quantity ?? 0) > 0).map((s: any) => String(s.size)).sort().join(","))
+      .filter(Boolean),
+  ).size <= 1
   const imgs = Array.from(new Set([p.image, ...colors.map((c) => c?.image)].filter(Boolean))).slice(0, 4) as string[]
   const path = `/${m.slug}`
   const kw = kindWord(p)
@@ -76,7 +83,11 @@ export default async function ModelPage({ params }: { params: Promise<{ model: s
         <p className="text-[14px] leading-relaxed text-slate-600">
           {name} رجالي بسعر {egp(price)} جنيه.
           {colorNames.length > 0 && <> الألوان المتاحة: {colorNames.join("، ")}.</>}
-          {sizes.length > 0 ? <> المقاسات المتاحة دلوقتي: {sizes.join("، ")}.</> : <> المقاسات المتاحة بتتحدث أول بأول في صفحة المنتج.</>}
+          {sizes.length > 0
+            ? (sizesPerColorUniform
+                ? <> المقاسات المتاحة دلوقتي: {sizes.join("، ")}.</>
+                : <> المقاسات بتختلف حسب اللون، وشوف مقاسات كل لون في صفحة المنتج.</>)
+            : <> المقاسات المتاحة بتتحدث أول بأول في صفحة المنتج.</>}
         </p>
       </header>
 
