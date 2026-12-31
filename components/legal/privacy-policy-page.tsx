@@ -14,15 +14,13 @@ const sections = [
     icon: Database,
     contentAr: [
       "بيانات الحساب والتسجيل (الاسم، البريد، الهاتف، العنوان، الصورة).",
-      "بيانات الطلبات والمعاملات والدفع (لا نخزن بيانات البطاقات على خوادمنا).",
-      "بيانات البائعين (مستندات التحقق، بيانات الحساب البنكي، نسب العمولة).",
+      "بيانات الطلبات والمعاملات (المنتجات، المبلغ، طريقة الدفع، وإيصال التحويل لو دفعت أونلاين).",
       "المحتوى الذي ينشئه المستخدم (التقييمات، التعليقات، رسائل الدعم).",
       "بيانات الاستخدام (سجلات الدخول، عمليات البحث، تفضيلات اللغة، الكوكيز، عنوان IP)."
     ],
     contentEn: [
       "Account & registration info (name, email, phone, shipping/billing addresses, avatar).",
-      "Order, transaction, and payment metadata (card details handled by the gateway).",
-      "Seller verification docs, payout accounts, commission settings.",
+      "Order and transaction data (products, amount, payment method, and the transfer receipt if you pay online).",
       "User generated content such as reviews, comments, support messages.",
       "Usage data (login logs, searches, language preferences, cookies, IP, device info)."
     ],
@@ -73,14 +71,12 @@ const sections = [
     titleEn: "Sharing with Third Parties",
     icon: Mail,
     contentAr: [
-      "بوابات الدفع (مثل Stripe) لمعالجة المدفوعات.",
       "مزودو الاستضافة والتخزين (Vercel، Render، MongoDB Atlas، Cloudinary).",
       "مزودو الإشعارات (WhatsApp API، البريد، SMS).",
       "شركاء الشحن واللوجستيات.",
       "مزودو التحليلات والتسويق لتحسين المنصة."
     ],
     contentEn: [
-      "Payment processors (e.g., Stripe).",
       "Hosting / storage providers such as Vercel/Render, MongoDB Atlas, Cloudinary.",
       "Notification vendors (WhatsApp API, email/SMS providers).",
       "Shipping and logistics partners.",

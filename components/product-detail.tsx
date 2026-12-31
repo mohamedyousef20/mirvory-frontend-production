@@ -903,10 +903,9 @@ const ProductDetail = ({ productId, initialProduct }: { productId: string; initi
 
       <div className="mt-12" id="product-video-section">
         <Tabs defaultValue={product.videoUrl ? "video" : "description"} className={language === "ar" ? "dir-rtl" : "dir-ltr"}>
-          <TabsList className={`grid w-full ${product.videoUrl ? 'grid-cols-4' : 'grid-cols-3'}`}>
+          <TabsList className={`grid w-full ${product.videoUrl ? 'grid-cols-3' : 'grid-cols-2'}`}>
             <TabsTrigger value="description">{language === "ar" ? "الوصف" : "Description"}</TabsTrigger>
             <TabsTrigger value="specifications">{language === "ar" ? "المواصفات" : "Specifications"}</TabsTrigger>
-            <TabsTrigger value="reviews">{language === "ar" ? "التقييمات" : "Reviews"}</TabsTrigger>
             {product.videoUrl && (
               <TabsTrigger value="video" className="flex items-center gap-1.5 text-red-600 font-bold data-[state=active]:bg-red-50">
                 <Play className="w-4 h-4 fill-red-500 text-red-500" />
@@ -956,64 +955,6 @@ const ProductDetail = ({ productId, initialProduct }: { productId: string; initi
             </div>
           </TabsContent>
 
-          <TabsContent value="reviews">
-            <div className="p-4 space-y-8">
-              <div className="grid gap-4 md:grid-cols-[1fr_1.5fr]">
-                <Card className="bg-muted/40">
-                  <CardContent className="p-6 space-y-4">
-                    <div>
-                      <p className="text-sm text-muted-foreground">{language === "ar" ? "متوسط التقييم" : "Average rating"}</p>
-                      <div className="flex items-center gap-3">
-                        <span className="text-4xl font-bold">{(product.ratings?.average || 0).toFixed(1)}</span>
-                        <RatingStars rating={product.ratings?.average || 0} size={20} showEmptyStars className="text-yellow-400" />
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardContent className="p-6">
-                    <form ref={reviewFormRef} className="space-y-4" onSubmit={handleSubmitReview}>
-                      <div className="flex items-center justify-between">
-                        <h3 className="font-medium">
-                          {userRatingId
-                            ? (language === "ar" ? "تعديل تقييمك" : "Update your review")
-                            : (language === "ar" ? "أضف تقييمك" : "Add your review")}
-                        </h3>
-                        {userRatingId && (
-                          <Button type="button" variant="ghost" size="sm" onClick={() => handleDeleteReview()}
-                            disabled={!!deletingReviewId} className="text-red-500 hover:text-red-700 hover:bg-red-50">
-                            {deletingReviewId ? (language === "ar" ? "جاري الحذف..." : "Deleting...") : (language === "ar" ? "حذف التقييم" : "Delete review")}
-                          </Button>
-                        )}
-                      </div>
-                      <div className="space-y-2">
-                        <Label>{language === "ar" ? "تقييمك" : "Your rating"}</Label>
-                        <RatingStars rating={ratingInput} interactive onChange={(v: number) => setRatingInput(v)} size={32} />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="review-comment">{language === "ar" ? "تعليقك" : "Your comment"}</Label>
-                        <Textarea
-                          id="review-comment"
-                          placeholder={language === "ar" ? "شارك تجربتك" : "Share your experience"}
-                          value={commentInput}
-                          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setCommentInput(e.target.value)}
-                          rows={4}
-                        />
-                      </div>
-                      <Button type="submit" disabled={isSubmittingReview || isLoadingReviews} className="w-full">
-                        {isSubmittingReview
-                          ? (language === "ar" ? "جاري الحفظ..." : "Saving...")
-                          : userRatingId
-                            ? (language === "ar" ? "تحديث التقييم" : "Update review")
-                            : (language === "ar" ? "إرسال التقييم" : "Submit review")}
-                      </Button>
-                    </form>
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
-          </TabsContent>
         </Tabs>
       </div>
 

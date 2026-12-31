@@ -5,7 +5,7 @@ import { PageShell, Card, CardContent, CardHeader, CardTitle, Badge } from "@/co
 import { useLanguage } from "@/components/language-provider";
 import { cn } from "@/lib/utils"
 import { JsonLd } from "@/lib/seo-pages"
-import { HelpCircle, ShoppingBag, Store, CreditCard, ShieldCheck } from "lucide-react"
+import { HelpCircle, ShoppingBag, CreditCard, ShieldCheck } from "lucide-react"
 
 const faqCategories = [
     {
@@ -17,8 +17,8 @@ const faqCategories = [
             {
                 qAr: "ما هي منصة ميرفورى (Mirvory)؟",
                 qEn: "What is Mirvory?",
-                aAr: "هي منصة تجارة إلكترونية تركز على الجودة وتقليل المرتجعات، حيث نربط بين البائعين المحترفين والمشترين الباحثين عن منتجات مطابقة تماماً للوصف.",
-                aEn: "It is an e-commerce platform focused on quality and minimizing returns, connecting professional sellers with buyers looking for items that strictly match their descriptions."
+                aAr: "متجر مصري بنبيع فيه كوتشيات ميرور وأوريجنال. إحنا اللي بنجيب المنتجات وبنشحنها وبنستقبل الإرجاع — مش وسيط بين تجار. كل موديل مكتوب عليه درجته (ميرور أو أوريجنال) وسعره ومقاساته المتاحة، وتقدر تعاين وتجرب المقاس قبل ما تدفع.",
+                aEn: "An Egyptian store selling mirror and original sneakers. We buy the products, ship them and handle returns ourselves - we are not an intermediary between sellers. Every model states its grade (mirror or original), price and available sizes, and you can inspect and try the size before paying."
             },
             {
                 qAr: "كيف يمكنني التواصل مع الدعم الفني؟",
@@ -37,8 +37,8 @@ const faqCategories = [
             {
                 qAr: "كيف أضمن جودة المنتج قبل الشراء؟",
                 qEn: "How do I ensure product quality before buying?",
-                aAr: "نحن نلزم البائعين بمعايير صارمة لوصف المنتجات بدقة، ونراقب التقييمات ومعدلات الإرجاع باستمرار لضمان بقاء المنتجات الموثوقة فقط على المنصة.",
-                aEn: "We strictly enforce accurate product descriptions for sellers and continuously monitor ratings and return rates to ensure only reliable products remain on the platform."
+                aAr: "كل منتج مكتوب عليه درجته (ميرور أو أوريجنال) ومواصفاته بالتفصيل، وتقدر تعاين الحذاء وتجرب المقاس مع المندوب قبل ما تدفع. ولو المنتج مش عاجبك أو مختلف عن الوصف، ارفضه من غير ما تدفع حاجة.",
+                aEn: "Each product states its grade (mirror or original) and full specifications, and you can inspect the shoe and try the size with the courier before paying. If it is not what you expected, refuse it and pay nothing."
             },
             {
                 qAr: "ما هي سياسة الاسترجاع الخاصة بكم؟",
@@ -49,8 +49,8 @@ const faqCategories = [
             {
                 qAr: "كم يستغرق شحن الطلب؟",
                 qEn: "How long does shipping take?",
-                aAr: "تختلف مدة الشحن حسب موقعك وموقع التاجر، وهي 24 – 48 ساعة للقاهرة والجيزة، 48 – 72 ساعة للدلتا والقناة، 72 – 96 ساعة للصعيد، وحتى 120 ساعة للمناطق البعيدة (تقديرية من شركة الشحن).",
-                aEn: "Shipping times vary based on your location and the seller's location, typically taking 2 to 5 business days within major governorates."
+                aAr: "تختلف مدة الشحن حسب محافظتك، وهي 24 – 48 ساعة للقاهرة والجيزة، 48 – 72 ساعة للدلتا والقناة، 72 – 96 ساعة للصعيد، وحتى 120 ساعة للمناطق البعيدة (تقديرية من شركة الشحن).",
+                aEn: "Shipping time depends on your governorate: 24-48 hours for Cairo and Giza, 48-72 for Delta and Canal, 72-96 for Upper Egypt, and up to 120 hours for remote areas (estimated by the courier)."
             }
         ]
     },
@@ -63,43 +63,17 @@ const faqCategories = [
             {
                 qAr: "ما هي طرق الدفع المتاحة؟",
                 qEn: "What payment methods are available?",
-                aAr: "نوفر خيارات دفع متعددة تشمل البطاقات الائتمانية (فيزا، ماستركارد)، المحافظ الإلكترونية، وخيار الدفع عند الاستلام (COD).",
-                aEn: "We offer multiple payment options including credit cards (Visa, Mastercard), e-wallets, and Cash on Delivery (COD)."
+                aAr: "الدفع عند الاستلام، أو تحويل على إنستاباي أو فودافون كاش. لو دفعت بإنستاباي أو فودافون كاش بتاخد خصم 5% على المنتجات. مش بنقبل كروت بنكية ولا بوابات دفع أونلاين حالياً.",
+                aEn: "Cash on delivery, or a transfer by InstaPay or Vodafone Cash. Paying by InstaPay or Vodafone Cash gives you 5% off the products. We do not accept bank cards or online payment gateways yet."
             },
             {
-                qAr: "هل بيانات بطاقتي البنكية آمنة؟",
-                qEn: "Are my credit card details secure?",
-                aAr: "نعم، جميع معاملات الدفع مشفرة وتتم عبر بوابات دفع عالمية معتمدة، ولا نقوم بتخزين بيانات بطاقتك على خوادمنا نهائياً.",
-                aEn: "Yes, all payment transactions are encrypted and processed through certified global payment gateways. We never store your card details on our servers."
+                qAr: "إزاي أدفع بإنستاباي أو فودافون كاش؟",
+                qEn: "How do I pay by InstaPay or Vodafone Cash?",
+                aAr: "لما تختار الدفع أونلاين، بتظهرلك بيانات التحويل على صفحة الطلب، بتحوّل المبلغ وترفع صورة الإيصال، وإحنا بنتأكد إن المبلغ وصل وبعدها بنشحن الطلب. الخصم بيتحسب على المنتجات قبل الشحن.",
+                aEn: "When you choose online payment, the transfer details appear on the order page. You transfer the amount and upload the receipt, we confirm the money arrived, then we ship. The discount applies to the products, not shipping."
             }
         ]
     },
-    {
-        id: "sellers",
-        titleAr: "الأسئلة الخاصة للبائعين",
-        titleEn: "Questions for Sellers",
-        icon: Store,
-        faqs: [
-            // {
-            //     qAr: "كيف يمكنني فتح متجر على ميرفورى؟",
-            //     qEn: "How can I open a store on Mirvory?",
-            //     aAr: "حالياً، الانضمام متاح لتجار الدفعة الأولى عبر دعوات حصرية أو من خلال تسجيل بياناتك في قائمة الانتظار ليتم مراجعة طلبك من قبل فريقنا.",
-            //     aEn: "Currently, joining is available for the first batch of sellers via exclusive invitations or by joining the waitlist for our team to review your application."
-            // },
-            // {
-            //     qAr: "متى يتم تحويل أرباح المبيعات لحسابي؟",
-            //     qEn: "When are sales profits transferred to my account?",
-            //     aAr: "يتم تحويل الأرباح بشكل دوري (أسبوعياً أو نصف شهرياً) بعد انتهاء فترة الاسترجاع القانونية للطلبات المسلمة بنجاح.",
-            //     aEn: "Profits are transferred periodically (weekly or bi-weekly) after the legal return period for successfully delivered orders has expired."
-            // },
-            {
-                qAr: "كيف تساعدني المنصة في تقليل المرتجعات؟",
-                qEn: "How does the platform help me reduce returns?",
-                aAr: "نوفر لك أدوات تحليلية دقيقة، وننصحك بكتابة وصف مفصل وإضافة صور واقعية. المنصة تمنح البائعين ذوي المرتجعات الأقل ظهوراً أعلى للمشترين.",
-                aEn: "We provide precise analytical tools and advise you to write detailed descriptions and add realistic photos. Sellers with lower return rates receive higher visibility to buyers."
-            }
-        ]
-    }
 ]
 
 export default function FAQPage() {
@@ -122,8 +96,8 @@ export default function FAQPage() {
                     </h1>
                     <p className="text-slate-500 max-w-2xl mx-auto" dir={isArabic ? "rtl" : "ltr"}>
                         {isArabic
-                            ? "إليك الإجابات على أكثر الأسئلة شيوعاً حول الشراء، البيع، وطرق الدفع في منصة ميرفورى."
-                            : "Here are the answers to the most common questions about buying, selling, and payments on Mirvory."}
+                            ? "إليك الإجابات على أكثر الأسئلة شيوعاً حول الشراء والشحن وطرق الدفع في ميرفوري."
+                            : "Here are the answers to the most common questions about buying, shipping and payments at Mirvory."}
                     </p>
                 </div>
             </div>

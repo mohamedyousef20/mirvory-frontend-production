@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { toast } from "sonner"
 import { format } from 'date-fns';
 import { returnService, authService } from '@/lib/api';
+import { useAuth } from '@/contexts/AuthProvider';
+import { GuestReturns } from '@/components/guest-returns';
 import { MirvoryPageLoader } from '@/components/MirvoryLoader';
 import { Plus, ExternalLink, ChevronRight } from 'lucide-react';
 
@@ -49,6 +51,7 @@ export default function ReturnsPage() {
     const [loading, setLoading] = useState(true);
     const [userRole, setUserRole] = useState<string | null>(null);
     const router = useRouter();
+    const { user, cookiesReady } = useAuth();
 
     useEffect(() => {
         const fetchUserRole = async () => {
@@ -79,9 +82,16 @@ export default function ReturnsPage() {
             }
         };
 
+        if (!cookiesReady) return;
+        if (!user) {
+            // Guests get the order-number + phone form instead of the account list.
+            setLoading(false);
+            return;
+        }
+
         fetchUserRole();
         fetchReturns();
-    }, []);
+    }, [cookiesReady, user]);
 
     const getStatusColor = (status: string) => {
         switch (status.toLowerCase()) {
@@ -153,6 +163,12 @@ export default function ReturnsPage() {
     const handleViewReturnDetails = (returnId: string) => {
         router.push(`/returns/${returnId}`);
     };
+
+    // Guests check out without an account, so a return has to work without a login too:
+    // order number + phone, the same lookup the guest order tracking page uses.
+    if (cookiesReady && !user) {
+        return <GuestReturns />
+    }
 
     if (loading) {
         return <MirvoryPageLoader text={"جاري تحميل طلبات الإرجاع..."} />

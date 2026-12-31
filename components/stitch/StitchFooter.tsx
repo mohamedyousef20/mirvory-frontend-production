@@ -81,7 +81,7 @@ export function StitchFooter() {
           </div>
           <div className="relative z-10 mt-3 pt-3 border-t border-slate-700/60 flex flex-col md:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
             <span>© {new Date().getFullYear()} Mirvory. جميع الحقوق محفوظة.</span>
-            <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px] text-emerald-400">lock</span>دفع آمن ومعاملات مشفرة، والدفع عند الاستلام متاح</span>
+            <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px] text-emerald-400">lock</span>الدفع عند الاستلام، أو إنستاباي/فودافون كاش بخصم 5% على المنتجات</span>
           </div>
         </div>
       </div>

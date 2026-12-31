@@ -2,6 +2,7 @@
 
 import { PageShell, Card, CardContent, CardHeader, CardTitle, Badge } from "@/components/stitch/PageKit"
 
+import Link from "next/link"
 import { useLanguage } from "@/components/language-provider"
 import { cn } from "@/lib/utils"
 import {
@@ -231,6 +232,23 @@ export default function ReturnPolicyPage() {
                     </ul>
                 </CardContent>
             </Card>
+
+            <div className="rounded-lg border border-[#004ac6]/20 bg-[#004ac6]/5 p-6 text-center">
+                <h3 className="mb-2 font-semibold">
+                    {isArabic ? "عايز تبدأ طلب إرجاع أو استبدال؟" : "Start a return or exchange"}
+                </h3>
+                <p className="mb-4 text-sm text-slate-500">
+                    {isArabic
+                        ? "مش محتاج حساب: اكتب رقم الطلب ورقم الموبايل اللي طلبت بيهم واختار المنتج."
+                        : "No account needed: enter your order number and phone, then pick the item."}
+                </p>
+                <Link
+                    href="/returns"
+                    className="inline-block rounded-full bg-[#004ac6] px-5 py-2.5 text-sm font-bold text-white"
+                >
+                    {isArabic ? "ابدأ طلب إرجاع" : "Start a return"}
+                </Link>
+            </div>
 
             <div className="text-center p-6 border rounded-lg">
                 <h3 className="font-semibold mb-2">

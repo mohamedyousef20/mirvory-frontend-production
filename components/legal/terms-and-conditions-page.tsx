@@ -13,16 +13,14 @@ const sections = [
     titleAr: "التعريفات",
     icon: Info,
     contentEn: [
-      "Mirvory is an online commerce platform operated as a digital store.",
-      "User refers to any visitor, buyer, or seller using the platform.",
-      "Seller is a registered user who publishes products on Mirvory.",
-      "Services include browsing, carts, checkout, reviews, notifications, dashboards, loyalty programs, returns, and pickup services."
+      "Mirvory is an online store that sells its own products (mirror and original sneakers) directly to customers.",
+      "User refers to any visitor or buyer who uses the store.",
+      "Services include browsing, carts, checkout, reviews, notifications, loyalty points, returns and pickup points.",
     ],
     contentAr: [
-      "Mirvory: منصة تجارة إلكترونية تعمل كمتجر رقمي.",
-      "المستخدم: أي شخص يستخدم المنصة كمشتري أو بائع أو زائر.",
-      "البائع: مستخدم مسجّل يعرض منتجاته عبر Mirvory.",
-      "الخدمات: جميع الميزات مثل عرض المنتجات، السلة، الدفع، التقييمات، الإشعارات، لوحة البائع، نظام النقاط، الاسترجاع ونقاط الاستلام."
+      "Mirvory: متجر إلكتروني مصري بيبيع منتجاته بنفسه (كوتشيات ميرور وأوريجنال) للعملاء مباشرة.",
+      "المستخدم: أي شخص يستخدم المتجر كمشتري أو زائر.",
+      "الخدمات: كل الميزات زي عرض المنتجات، السلة، الدفع، التقييمات، الإشعارات، نظام النقاط، الاسترجاع ونقاط الاستلام.",
     ],
   },
   {
@@ -31,12 +29,12 @@ const sections = [
     titleAr: "الموافقة على الشروط",
     icon: CheckCircle,
     contentEn: [
-      "Using Mirvory implies acceptance of these terms. If you disagree, stop using the platform.",
-      "Mirvory may update the Terms at any time, and continued use means acceptance of changes."
+      "Using Mirvory implies acceptance of these terms. If you disagree, stop using the store.",
+      "Mirvory may update the Terms at any time, and continued use means acceptance of changes.",
     ],
     contentAr: [
-      "استخدامك لـ Mirvory يعني قبولك لهذه الشروط، وفي حال عدم الموافقة يجب التوقف عن استخدام المنصة.",
-      "يحق لـ Mirvory تعديل الشروط، واستمرار الاستخدام بعد التعديل يُعد قبولاً لها."
+      "استخدامك لـ Mirvory يعني قبولك لهذه الشروط، وفي حال عدم الموافقة يجب التوقف عن استخدام المتجر.",
+      "يحق لـ Mirvory تعديل الشروط، واستمرار الاستخدام بعد التعديل يُعد قبولاً لها.",
     ],
   },
   {
@@ -47,12 +45,12 @@ const sections = [
     contentEn: [
       "You must be legally eligible to create an account.",
       "Provide accurate registration information and keep your credentials secure.",
-      "Verification may be required for security purposes."
+      "Verification may be required for security purposes.",
     ],
     contentAr: [
       "يجب أن يكون المستخدم مؤهلاً قانونياً لإنشاء حساب.",
       "يجب إدخال بيانات صحيحة والحفاظ على سرية الحساب.",
-      "قد يتم طلب التحقق من البيانات لأسباب أمنية."
+      "قد يتم طلب التحقق من البيانات لأسباب أمنية.",
     ],
   },
   {
@@ -61,34 +59,36 @@ const sections = [
     titleAr: "المنتجات والدفع",
     icon: Scale,
     contentEn: [
-      "Sellers are responsible for product accuracy, availability, and descriptions.",
-      "Mirvory may review or remove listings that violate platform policies.",
-      "Payments are processed through approved third-party payment providers.",
-      "Mirvory may apply fees without exposing fixed public rates."
+      "Mirvory owns the products it lists and is responsible for their descriptions, availability and accuracy.",
+      "Each product states its grade (mirror or original), its specifications, its price and the sizes available.",
+      "Prices are in Egyptian pounds and include everything shown on the product page. Shipping is shown separately before you confirm the order.",
+      "Payment methods: cash on delivery, InstaPay transfer, or Vodafone Cash transfer. Bank cards are not accepted yet.",
+      "Paying by InstaPay or Vodafone Cash gives 5% off the products. The discount is applied to the products only, not to shipping.",
+      "For online transfers, you upload the receipt on the order page and we confirm the money arrived before shipping.",
     ],
     contentAr: [
-      "البائع مسؤول عن دقة وصف المنتجات وتوفرها.",
-      "يحق للمنصة مراجعة أو إزالة المنتجات المخالفة للسياسات.",
-      "تتم عمليات الدفع عبر مزودي خدمات دفع معتمدين.",
-      "قد تطبق المنصة نموذج رسوم تشغيل داخلي دون إعلان نسب ثابتة."
+      "Mirvory هو اللي بيملك المنتجات المعروضة وهو المسؤول عن وصفها وتوفرها ودقتها.",
+      "كل منتج مكتوب عليه درجته (ميرور أو أوريجنال) ومواصفاته وسعره والمقاسات المتاحة.",
+      "الأسعار بالجنيه المصري وبتشمل اللي مكتوب في صفحة المنتج. رسوم الشحن بتظهر منفصلة قبل تأكيد الطلب.",
+      "طرق الدفع: الدفع عند الاستلام، أو تحويل على إنستاباي، أو تحويل على فودافون كاش. الدفع بالكروت البنكية غير متاح حالياً.",
+      "الدفع بإنستاباي أو فودافون كاش بيدّي خصم 5% على المنتجات، والخصم بيتحسب على المنتجات فقط ومش على الشحن.",
+      "في حالة التحويل أونلاين، بترفع صورة الإيصال على صفحة الطلب، وإحنا بنتأكد من وصول المبلغ قبل الشحن.",
     ],
   },
   {
     id: "trust",
-    titleEn: "Trusted Products, Returns & Protection",
-    titleAr: "المنتجات الموثوقة والحماية والاسترجاع",
+    titleEn: "Returns & Protection",
+    titleAr: "الاسترجاع والحماية",
     icon: CheckCircle,
     contentEn: [
-      "Mirvory provides protection mechanisms for products marked as Trusted Product.",
-      "Eligible Trusted Products may include return, replacement, or compensation options under platform policy.",
-      "Cases are evaluated individually to ensure fairness for both buyer and seller.",
-      "Misuse of ratings or fake claims is strictly prohibited."
+      "You can inspect the product and try the size with the courier before paying.",
+      "Returns and exchanges are accepted within 14 days of delivery, under the terms on the return policy page.",
+      "Misuse of ratings or fake claims is strictly prohibited.",
     ],
     contentAr: [
-      "توفر Mirvory آليات حماية للمنتجات التي تحمل شارة 'منتج موثوق'.",
-      "قد تشمل المنتجات الموثوقة خيارات استرجاع أو استبدال أو تعويض حسب سياسة المنصة.",
-      "يتم تقييم الحالات بشكل فردي لضمان العدالة بين البائع والمشتري.",
-      "يُمنع تماماً إساءة استخدام التقييمات أو تقديم بلاغات كاذبة."
+      "تقدر تعاين المنتج وتجرب المقاس مع المندوب قبل ما تدفع.",
+      "الاسترجاع والاستبدال متاحين خلال 14 يوم من الاستلام، حسب الشروط المكتوبة في صفحة سياسة الاستبدال والاسترجاع.",
+      "يُمنع تماماً إساءة استخدام التقييمات أو تقديم بلاغات كاذبة.",
     ],
   },
   {
@@ -97,14 +97,14 @@ const sections = [
     titleAr: "الشحن والتوصيل",
     icon: Info,
     contentEn: [
-      "Shipping and delivery are handled by sellers or logistics partners.",
+      "Mirvory ships its own orders through its shipping partner to all governorates in Egypt.",
+      "Estimated delivery is 24-48 hours for Cairo and Giza, 48-72 for Delta and Canal, 72-96 for Upper Egypt, and up to 120 hours for remote areas. Times are estimates from the courier.",
       "Pickup points and verification codes may be used for secure delivery.",
-      "Delivery experience may vary depending on location and seller."
     ],
     contentAr: [
-      "تتم عمليات الشحن والتوصيل من خلال البائع أو شركاء الشحن.",
+      "Mirvory بيشحن طلباته بنفسه من خلال شركة الشحن لكل محافظات مصر.",
+      "المدة التقديرية 24 – 48 ساعة للقاهرة والجيزة، 48 – 72 للدلتا والقناة، 72 – 96 للصعيد، وحتى 120 ساعة للمناطق البعيدة. المدة تقديرية من شركة الشحن.",
       "قد يتم استخدام نقاط استلام ورموز تحقق لضمان أمان التسليم.",
-      "قد تختلف تجربة التوصيل حسب الموقع والبائع."
     ],
   },
   {
@@ -113,14 +113,14 @@ const sections = [
     titleAr: "المسؤولية وإنهاء الحساب",
     icon: Shield,
     contentEn: [
-      "Mirvory acts as an intermediary between buyers and sellers.",
+      "Mirvory sells and ships its own products and handles its own returns; it is not an intermediary between buyers and sellers.",
       "Accounts may be suspended in case of fraud or policy violations.",
-      "Disputes are handled according to applicable local regulations."
+      "Disputes are handled according to applicable local regulations.",
     ],
     contentAr: [
-      "تعمل Mirvory كوسيط بين البائع والمشتري.",
+      "Mirvory هو البائع: بيبيع منتجاته ويشحنها ويتولى استرجاعها، ومش وسيط بين بائع ومشتري.",
       "يمكن إيقاف الحسابات في حال المخالفة أو الاحتيال.",
-      "تتم معالجة النزاعات وفق القوانين المحلية المعمول بها."
+      "تتم معالجة النزاعات وفق القوانين المحلية المعمول بها.",
     ],
   },
 ]
@@ -142,8 +142,8 @@ export default function TermsAndConditionsPage() {
           </h1>
           <p className="text-muted-foreground" dir={isArabic ? "rtl" : "ltr"}>
             {isArabic
-              ? "آخر تحديث: 25 نوفمبر 2025"
-              : "Last updated: 25 November 2025"}
+              ? "آخر تحديث: 31 ديسمبر 2026"
+              : "Last updated: 31 December 2026"}
           </p>
         </div>
       </div>
@@ -162,11 +162,20 @@ export default function TermsAndConditionsPage() {
               </h3>
               <p className="text-sm">
                 {isArabic
-                  ? "البائع أو مقدم الخدمة مسؤول عن الشحن والمهل الزمنية، مع إمكانية استخدام نقاط الاستلام."
-                  : "Sellers/logistics partners handle shipping timelines; pickup hubs may apply."}
+                  ? "بنشحن لكل محافظات مصر من خلال شركة شحن، والمدة التقديرية من 24 لـ 120 ساعة حسب المحافظة. رسوم الشحن بتظهر قبل تأكيد الطلب."
+                  : "We ship to every governorate in Egypt through our courier; estimated delivery is 24 to 120 hours depending on the governorate. The shipping fee is shown before you confirm the order."}
               </p>
             </div>
-         
+            <div className="rounded-lg border bg-muted/40 p-4" dir={isArabic ? "rtl" : "ltr"}>
+              <h3 className="text-sm font-semibold text-muted-foreground">
+                {isArabic ? "الدفع" : "Payment"}
+              </h3>
+              <p className="text-sm">
+                {isArabic
+                  ? "دفع عند الاستلام، أو تحويل إنستاباي/فودافون كاش بخصم 5% على المنتجات. مفيش دفع بالكروت حالياً."
+                  : "Cash on delivery, or InstaPay / Vodafone Cash transfer with 5% off the products. No card payments yet."}
+              </p>
+            </div>
           </div>
         </CardContent>
       </Card>
