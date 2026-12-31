@@ -23,7 +23,7 @@ const when = (iso: string) => {
   }
 }
 
-export function ProductReviews({ productId }: { productId: string }) {
+export function ProductReviews({ productId, onSummary }: { productId: string; onSummary?: (s: { average: number; count: number }) => void }) {
   const [reviews, setReviews] = useState<Review[]>([])
   const [summary, setSummary] = useState({ average: 0, count: 0 })
   const [loading, setLoading] = useState(true)
@@ -44,14 +44,17 @@ export function ProductReviews({ productId }: { productId: string }) {
         .then((r: any) => {
           const d = r?.data || {}
           setReviews(Array.isArray(d.reviews) ? d.reviews : [])
-          setSummary(d.summary || { average: 0, count: 0 })
+          const nextSummary = d.summary || { average: 0, count: 0 }
+          setSummary(nextSummary)
+          // The rating next to the price reads the same numbers.
+          onSummary?.(nextSummary)
         })
         .catch(() => {})
         .finally(() => setLoading(false))
     } catch {
       setLoading(false)
     }
-  }, [productId])
+  }, [productId, onSummary])
 
   useEffect(() => {
     load()

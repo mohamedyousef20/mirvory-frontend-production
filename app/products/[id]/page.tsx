@@ -1,5 +1,4 @@
-import ProductDetail from "@/components/product-detail"
-import { ProductReviews } from "@/components/product-reviews"
+import { ProductWithReviews } from "@/components/product-with-reviews"
 import { RelatedProducts } from "@/components/stitch/RelatedProducts"
 import { SideAds } from "@/components/side-ads"
 import { SiteFooter } from "@/components/site-footer"
@@ -60,8 +59,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         </>
       )}
       <main className="flex-1">
-        <ProductDetail productId={id} initialProduct={p as any} />
-        <ProductReviews productId={id} />
+        <ProductWithReviews productId={id} initialProduct={p as any} />
         <SideAds placement="product" />
         {model && (
           <div dir="rtl" className="mx-auto max-w-5xl px-4 pb-2">

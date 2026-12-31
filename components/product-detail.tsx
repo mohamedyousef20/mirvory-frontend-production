@@ -185,7 +185,7 @@ interface RelatedProduct {
   ratings: { average: number; count: number }
 }
 
-const ProductDetail = ({ productId, initialProduct }: { productId: string; initialProduct?: Product | null }) => {
+const ProductDetail = ({ productId, initialProduct, reviewSummary }: { productId: string; initialProduct?: Product | null; reviewSummary?: { average: number; count: number } | null }) => {
   const { language } = useLanguage()
   const { user, cookiesReady } = useAuth()
   const isLoggedIn = Boolean(user)
@@ -220,6 +220,10 @@ const ProductDetail = ({ productId, initialProduct }: { productId: string; initi
   const [deletingReviewId, setDeletingReviewId] = useState<string | null>(null)
   const userId = user?._id || null
   const reviewFormRef = useRef<HTMLFormElement | null>(null)
+  // Published reviews win; the stored rating is the fallback for products without any.
+  const shownRating = reviewSummary && reviewSummary.count > 0
+    ? reviewSummary
+    : { average: product?.ratings?.average || 0, count: product?.ratings?.count || 0 }
 
   // v5: a color's sizes are ONLY the sizes stored inside that color
   const getSizesForColor = useCallback(
@@ -709,11 +713,13 @@ const ProductDetail = ({ productId, initialProduct }: { productId: string; initi
         <div className="space-y-5">
           <div>
             <h1 className="text-2xl font-bold leading-snug">{product.title}</h1>
-            {(product.ratings?.count || 0) > 0 && (
+            {/* Same source as the reviews block: published reviews when there are any,
+                otherwise the stored rating, so the two never disagree. */}
+            {(shownRating.count || 0) > 0 && (
               <div className="flex items-center gap-2 mt-1">
-                <RatingStars rating={product.ratings?.average || 0} />
+                <RatingStars rating={shownRating.average || 0} />
                 <span className="text-sm text-muted-foreground">
-                  ({product.ratings?.count} {language === "ar" ? "تقييم" : "reviews"})
+                  ({shownRating.count} {language === "ar" ? "تقييم" : "reviews"})
                 </span>
               </div>
             )}
