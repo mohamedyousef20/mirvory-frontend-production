@@ -99,7 +99,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       )}
 
       <JsonLd data={itemList} />
-      <CatalogIndex heading="كل الموديلات والأسعار" />
+      {!emptyCategory && <CatalogIndex heading="كل الموديلات والأسعار" />}
     </>
   )
 }

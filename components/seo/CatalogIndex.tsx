@@ -44,6 +44,8 @@ export async function CatalogIndex({
             const hasDiscount = (p.discountPercentage ?? 0) > 0
             const unit = hasDiscount ? (p.discountedPrice ?? p.price) : p.price
             const sizes = openSizesOf(p.colors)
+            // Sizes are per colour, so a model's list is what is in stock across its colours.
+            const colorCount = Array.isArray(p.colors) ? p.colors.length : 0
             return (
               <li key={p._id} className="overflow-hidden rounded-2xl border border-slate-100 bg-white">
                 <Link href={`/products/${p._id}`} className="relative block aspect-[4/3] w-full bg-white">
@@ -58,7 +60,9 @@ export async function CatalogIndex({
                     {hasDiscount && <span className="text-[12px] text-slate-400 line-through">{egp(p.price)} ج.م</span>}
                   </div>
                   <p className="text-[12px] text-slate-500">
-                    {sizes.length > 0 ? `المقاسات المتاحة: ${sizes.join("، ")}` : "المقاسات: اسألنا على واتساب"}
+                    {sizes.length > 0
+                      ? `المقاسات المتاحة: ${sizes.join("، ")}${colorCount > 1 ? " (حسب اللون)" : ""}`
+                      : "المقاسات: اسألنا على واتساب"}
                   </p>
                 </div>
               </li>
