@@ -76,6 +76,11 @@ const CategoriesPage = () => {
     );
   }
 
+  // A category with nothing in it is an empty shelf: hide it until it has products.
+  const visibleCategories = loading
+    ? categories
+    : categories.filter((c) => (productsCount[c._id] ?? 0) > 0);
+
   return (
     <div dir="rtl" className="min-h-screen bg-[#f7f9fb] px-4 pb-28 pt-24 md:pt-10 [font-family:var(--font-cairo),Cairo,sans-serif]">
       <div className="mx-auto w-full max-w-5xl">
@@ -83,11 +88,11 @@ const CategoriesPage = () => {
           <h1 className="text-[26px] font-extrabold text-slate-900 md:text-3xl">الأقسام</h1>
           <p className="mt-1 text-[14px] text-slate-500">اختار القسم وشوف كل المنتجات فيه.</p>
         </div>
-        {categories.length === 0 ? (
+        {visibleCategories.length === 0 ? (
           <div className="rounded-[1.25rem] border border-slate-100 bg-white py-12 text-center text-slate-500">لا توجد فئات متاحة حالياً</div>
         ) : (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-            {categories.map((category: Category) => {
+            {visibleCategories.map((category: Category) => {
               const count = productsCount[category._id] ?? 0;
               return (
                 <Link key={category._id} href={`/products?category=${category._id}`} className="group relative block aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-slate-200 shadow-[0_2px_10px_rgba(15,23,42,0.08)] active:scale-[0.99]">
