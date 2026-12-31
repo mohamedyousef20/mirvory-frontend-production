@@ -19,7 +19,7 @@ const trustedRules = [
         titleAr: "منتج موثوق",
         titleEn: "Trusted Product",
         contentAr:
-            "المنتجات الحاصلة على شارة (منتج موثوق) تم تقييمها وفق معايير الجودة والثقة الخاصة بمنصة Mirvory.",
+            "المنتجات الحاصلة على شارة (منتج موثوق) تم تقييمها وفق معايير الجودة والثقة الخاصة بمتجر Mirvory.",
         contentEn:
             "Products with the Trusted Product badge have been evaluated according to Mirvory's quality and trust standards.",
     },
@@ -37,9 +37,9 @@ const trustedRules = [
         titleAr: "إرجاع واستبدال",
         titleEn: "Returns & Exchanges",
         contentAr:
-            "يمكن طلب الإرجاع أو الاستبدال خلال 14 يوم من تاريخ الاستلام وفق شروط وأحكام المنصة.",
+            "يمكن طلب الإرجاع أو الاستبدال خلال 14 يوم من تاريخ الاستلام وفق شروط وأحكام المتجر.",
         contentEn:
-            "Returns or exchanges may be requested within 14 days of delivery, subject to platform terms and conditions.",
+            "Returns or exchanges may be requested within 14 days of delivery, subject to the store's terms and conditions.",
     },
 ]
 
@@ -68,7 +68,7 @@ export default function ReturnPolicyPage() {
 
                 <p className="text-slate-500 max-w-2xl mx-auto">
                     {isArabic
-                        ? "توضح هذه الصفحة المزايا والسياسات الإضافية المطبقة على المنتجات الحاصلة على شارة (منتج موثوق) داخل منصة Mirvory."
+                        ? "توضح هذه الصفحة المزايا والسياسات الإضافية المطبقة على المنتجات الحاصلة على شارة (منتج موثوق) داخل متجر Mirvory."
                         : "This page explains the additional benefits and policies applied to products carrying the Trusted Product badge on Mirvory."}
                 </p>
             </div>
@@ -122,26 +122,26 @@ export default function ReturnPolicyPage() {
                     >
                         <li>
                             {isArabic
-                                ? "المنتج اجتاز معايير الجودة الخاصة بمنصة Mirvory."
+                                ? "المنتج اجتاز معايير الجودة الخاصة بمتجر Mirvory."
                                 : "The product has passed Mirvory quality standards."}
                         </li>
 
                         <li>
                             {isArabic
-                                ? "تمت مراجعة أداء البائع وسجل التقييمات الخاص به."
-                                : "The seller's performance and ratings history have been reviewed."}
+                                ? "تمت مراجعة سجل المنتج وتقييماته قبل إدراجه."
+                                : "The product's record and reviews were reviewed before it was listed."}
                         </li>
 
                         <li>
                             {isArabic
-                                ? "يتمتع المنتج بمزايا إضافية في الإرجاع والاستبدال وفق سياسة المنصة."
-                                : "The product benefits from additional return and exchange privileges according to platform policy."}
+                                ? "يتمتع المنتج بمزايا إضافية في الإرجاع والاستبدال وفق سياسة المتجر."
+                                : "The product benefits from additional return and exchange privileges according to store policy."}
                         </li>
 
                         <li>
                             {isArabic
-                                ? "الحصول على الشارة لا يعني ضماناً مطلقاً أو التزاماً يتجاوز شروط وأحكام المنصة."
-                                : "The badge does not constitute an absolute guarantee and remains subject to platform terms and conditions."}
+                                ? "الحصول على الشارة لا يعني ضماناً مطلقاً أو التزاماً يتجاوز شروط وأحكام المتجر."
+                                : "The badge does not constitute an absolute guarantee and remains subject to the store's terms and conditions."}
                         </li>
                     </ul>
                 </CardContent>
