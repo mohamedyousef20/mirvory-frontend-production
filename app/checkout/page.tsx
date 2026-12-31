@@ -680,6 +680,7 @@ function CheckoutInner() {
 
                                         <Label className={`flex items-center gap-3 p-4 border rounded-xl cursor-pointer transition-all ${paymentMethod === 'instapay' ? 'border-[#1a4fba] bg-blue-50/50 ring-1 ring-[#1a4fba]' : 'border-slate-200 hover:border-[#1a4fba]'}`}>
                                             <RadioGroupItem value="instapay" id="instapay" className="sr-only" />
+                                            <span className="material-symbols-outlined text-[24px] text-[#004ac6]">account_balance</span>
                                             <div>
                                                 <p className="font-bold text-sm text-slate-800">{isAr ? "إنستا باي" : "InstaPay"}</p>
                                                 <p className="text-xs text-slate-500">{isAr ? "تحويل ورفع الإيصال" : "Transfer and upload the receipt"}</p>
@@ -688,6 +689,7 @@ function CheckoutInner() {
                                         </Label>
                                         <Label className={`flex items-center gap-3 p-4 border rounded-xl cursor-pointer transition-all ${paymentMethod === 'wallet' ? 'border-[#1a4fba] bg-blue-50/50 ring-1 ring-[#1a4fba]' : 'border-slate-200 hover:border-[#1a4fba]'}`}>
                                             <RadioGroupItem value="wallet" id="wallet" className="sr-only" />
+                                            <span className="material-symbols-outlined text-[24px] text-[#ba1a1a]">wallet</span>
                                             <div>
                                                 <p className="font-bold text-sm text-slate-800">{isAr ? "فودافون كاش" : "Vodafone Cash"}</p>
                                                 <p className="text-xs text-slate-500">{isAr ? "تحويل ورفع الإيصال" : "Transfer and upload the receipt"}</p>

@@ -79,9 +79,53 @@ export function StitchFooter() {
               <Link key={h} href={h} className="hover:text-white transition-colors">{l}</Link>
             ))}
           </div>
+          {/* Payment methods, the account that actually exists, and the three guarantees.
+              No card marks: the store takes cash, InstaPay and Vodafone Cash only. */}
+          <div className="relative z-10 mt-3 pt-4 border-t border-slate-700/60 flex flex-col md:flex-row md:items-start justify-between gap-4 text-[11px] text-slate-400">
+            <div className="flex flex-col gap-2">
+              <span className="font-bold text-slate-300">طرق الدفع</span>
+              <div className="flex flex-wrap gap-2">
+                {[["payments", "الدفع عند الاستلام"], ["account_balance", "إنستاباي"], ["wallet", "فودافون كاش"]].map(([icon, label]) => (
+                  <span key={label} className="inline-flex items-center gap-1.5 rounded-[0.625rem] border border-slate-700 bg-slate-800/60 px-2.5 py-1.5 text-[11px] font-bold text-slate-200">
+                    <span className="material-symbols-outlined text-[15px] text-emerald-400">{icon}</span>
+                    {label}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <span className="font-bold text-slate-300">تابعنا</span>
+              <div className="flex items-center gap-2">
+                <a
+                  href="https://www.instagram.com/mirvory/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="إنستجرام Mirvory (@mirvory)"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 bg-slate-800/60 text-slate-200 hover:text-white hover:border-slate-500 transition-colors"
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="5" />
+                    <circle cx="12" cy="12" r="4" />
+                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <span className="font-bold text-slate-300">ضمانات</span>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-bold text-slate-200">
+                <span className="inline-flex items-center gap-1"><span className="material-symbols-outlined text-[15px] text-emerald-400">lock</span>دفع آمن</span>
+                <span className="inline-flex items-center gap-1"><span className="material-symbols-outlined text-[15px] text-emerald-400">autorenew</span>استبدال 14 يوم</span>
+                <span className="inline-flex items-center gap-1"><span className="material-symbols-outlined text-[15px] text-emerald-400">local_shipping</span>شحن لكل المحافظات</span>
+              </div>
+            </div>
+          </div>
+
           <div className="relative z-10 mt-3 pt-3 border-t border-slate-700/60 flex flex-col md:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
             <span>© {new Date().getFullYear()} Mirvory. جميع الحقوق محفوظة.</span>
-            <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px] text-emerald-400">lock</span>الدفع عند الاستلام، أو إنستاباي/فودافون كاش بخصم 5% على المنتجات</span>
+            <span>خصم 5% على المنتجات عند الدفع بإنستاباي أو فودافون كاش</span>
           </div>
         </div>
       </div>

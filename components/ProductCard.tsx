@@ -411,6 +411,19 @@ const ProductCardComponent = function ProductCard({ product, language, onAddToCa
             )}
           </div>
 
+          {/* Payment method and the per-colour size caveat, right where the price is read. */}
+          <div className="mb-1 flex flex-wrap gap-1.5">
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+              <span className="material-symbols-outlined text-[12px]">payments</span>
+              {language === "ar" ? "دفع عند الاستلام" : "Cash on delivery"}
+            </span>
+            {(activeColors?.length ?? 0) > 1 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                <span className="material-symbols-outlined text-[12px]">straighten</span>
+                {language === "ar" ? "مقاسات حسب اللون" : "Sizes per colour"}
+              </span>
+            )}
+          </div>
 
           {/* Buttons Container */}
           <div className="flex gap-2 mt-2">
