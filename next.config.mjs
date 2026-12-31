@@ -173,6 +173,11 @@ const nextConfig = {
         source: "/api/guest-orders/:path*",
         destination: `${backendUrl}/api/guest-orders/:path*`,
       },
+      // Guest returns: a return/exchange request opened with the order tracking token.
+      {
+        source: "/api/guest-returns",
+        destination: `${backendUrl}/api/guest-returns`,
+      },
       {
         source: "/api/offers/:path*",
         destination: `${backendUrl}/api/offers/:path*`,
