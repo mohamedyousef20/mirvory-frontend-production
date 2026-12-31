@@ -362,13 +362,10 @@ export function GuestCartPage() {
                   <Truck className="h-4 w-4 text-amber-600" />
                   <span className="text-xs font-bold text-amber-800">
                     {isAr
-                      ? `احصل على شحن مجاني للمشتريات فوق ${shippingSettings.freeShippingMinimum} ج.م!`
-                      : `Free shipping on orders over ${shippingSettings.freeShippingMinimum} EGP!`}
+                      ? `الشحن ${shipping} ج.م — ومجاني للطلبات فوق ${shippingSettings.freeShippingMinimum} ج.م`
+                      : `Shipping ${shipping} EGP - free on orders over ${shippingSettings.freeShippingMinimum} EGP`}
                   </span>
                 </div>
-                <span className="text-xs font-bold text-amber-700">
-                  {Math.max(0, shippingSettings.freeShippingMinimum - subtotal).toFixed(2)} {isAr ? "ج.م متبقية" : "EGP to go"}
-                </span>
               </div>
               <Progress value={freeShippingProgress} className="h-2 bg-amber-100/60 [&_*]:bg-[#1a4fba] transition-all" />
             </div>

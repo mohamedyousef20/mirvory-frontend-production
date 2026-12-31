@@ -116,7 +116,7 @@ export function CartMobileInner(p: Props) {
                 <p className="font-[Cairo,sans-serif] text-[14px] leading-[22px] tracking-[0em] font-[400] text-[#191c1e] truncate font-semibold">
                   {missing > 0 ? (
                     <>
-                      أنت على بعد <span className="font-bold text-[#004ac6] [font-family:var(--font-space-grotesk),Space_Grotesk,var(--font-cairo),Cairo,sans-serif]">{fmt(missing)} ج.م</span> فقط من الشحن المجاني!
+                      الشحن <span className="font-bold text-[#004ac6]">{fmt(p.shipping)} ج.م</span> — ومجاني للطلبات فوق {fmt(p.freeShipping.minimum)} ج.م
                     </>
                   ) : (
                     "مبروك! طلبك مؤهل للشحن المجاني"

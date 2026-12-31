@@ -233,6 +233,21 @@ export default function ReturnPolicyPage() {
                 </CardContent>
             </Card>
 
+            <Card>
+                <CardHeader>
+                    <CardTitle>
+                        {isArabic ? "مين بيتحمل تكلفة شحن الإرجاع؟" : "Who pays the return shipping?"}
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-slate-500 leading-relaxed" dir={isArabic ? "rtl" : "ltr"}>
+                        {isArabic
+                            ? "تكلفة شحن الإرجاع على العميل، إلا لو العيب من عندنا أو المنتج وصل مختلف عن الوصف والصور المعروضة، فإحنا اللي بنتحملها."
+                            : "The customer pays the return shipping, unless the fault is ours or the item does not match the description and photos shown - then we cover it."}
+                    </p>
+                </CardContent>
+            </Card>
+
             <div className="rounded-lg border border-[#004ac6]/20 bg-[#004ac6]/5 p-6 text-center">
                 <h3 className="mb-2 font-semibold">
                     {isArabic ? "عايز تبدأ طلب إرجاع أو استبدال؟" : "Start a return or exchange"}
