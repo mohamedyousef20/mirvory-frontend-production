@@ -469,6 +469,11 @@ export const orderService = {
   }) => api.patch('/api/orders/shipment', data),
   updateDeliveryStatus: (id: string, deliveryStatus: string) =>
     api.patch(`/api/orders/updateDelivery`, { id, deliveryStatus }),
+  // «تأكيد بالهاتف» — only a confirmed order may ship
+  confirmByPhone: (id: string) => api.patch(`/api/orders/${id}/confirm-phone`),
+  // Records a hand-sent WhatsApp message (nothing leaves the server)
+  logMessage: (id: string, kind: 'confirmation' | 'status', status?: string) =>
+    api.post(`/api/orders/${id}/message-log`, { kind, status }),
 
   updatePaymentStatus: (orderId: string, status: string) =>
     api.patch(`/api/orders/update-payment`, {

@@ -97,6 +97,8 @@ export function useAdminDashboard() {
     const [isAdmin, setIsAdmin] = useState(false);
     const [orders, setOrders] = useState<any[]>([]);
     const [ordersPage, setOrdersPage] = useState(1);
+    // WhatsApp confirmation filter (server-side, so pagination stays honest)
+    const [confirmationFilter, setConfirmationFilter] = useState<string>('all');
     const [ordersPages, setOrdersPages] = useState(1);
     const ORDERS_LIMIT = 25;
     const [loadingOrders, setLoadingOrders] = useState(false);
@@ -1020,7 +1022,13 @@ export function useAdminDashboard() {
     const fetchOrders = useCallback(async () => {
         try {
             setLoadingOrders(true);
-            const response = await orderService.getAdminOrders({ page: ordersPage, limit: ORDERS_LIMIT });
+            const response = await orderService.getAdminOrders({
+                page: ordersPage,
+                limit: ORDERS_LIMIT,
+                ...(confirmationFilter && confirmationFilter !== 'all'
+                    ? { confirmationStatus: confirmationFilter }
+                    : {}),
+            });
             if (response.data?.data) {
                 setOrders(response.data.data);
             }
@@ -1032,12 +1040,84 @@ export function useAdminDashboard() {
         } finally {
             setLoadingOrders(false);
         }
-    }, [ordersPage]);
+    }, [ordersPage, confirmationFilter]);
 
-    // Refetch orders when page changes
+    // Refetch orders when the page or the confirmation filter changes
     useEffect(() => {
         fetchOrders();
     }, [fetchOrders]);
+
+    // Records a WhatsApp message the owner sent by hand. Nothing is sent from here.
+    const markMessageSent = async (
+        orderId: string,
+        kind: 'confirmation' | 'status',
+        status?: string
+    ) => {
+        try {
+            const response = await orderService.logMessage(orderId, kind, status);
+            const data = response.data || {};
+            setOrders(prev =>
+                prev.map(order =>
+                    order._id === orderId
+                        ? {
+                            ...order,
+                            confirmationStatus: data.status || order.confirmationStatus,
+                            confirmation: {
+                                ...(order.confirmation || {}),
+                                sentAt: data.sentAt,
+                                sentCount: Number(order.confirmation?.sentCount || 0) + 1,
+                                lastMessage: kind === 'confirmation' ? 'confirmation' : `status:${status}`,
+                            },
+                        }
+                        : order
+                )
+            );
+            toast.success(
+                kind === 'confirmation'
+                    ? (isArabic ? 'تم تسجيل إرسال التأكيد' : 'Confirmation send recorded')
+                    : (isArabic ? 'تم تسجيل رسالة الحالة' : 'Status message recorded')
+            );
+            return true;
+        } catch (error: any) {
+            toast.error(
+                error.response?.data?.message ||
+                    (isArabic ? 'تعذر تسجيل الرسالة' : 'Could not record the message')
+            );
+            return false;
+        }
+    };
+
+    // «تأكيد بالهاتف»: the admin called the customer. Logged on the order with who confirmed.
+    const confirmByPhone = async (orderId: string) => {
+        try {
+            const response = await orderService.confirmByPhone(orderId);
+            const data = response.data || {};
+            setOrders(prev =>
+                prev.map(order =>
+                    order._id === orderId
+                        ? {
+                            ...order,
+                            confirmationStatus: data.confirmationStatus || 'confirmed',
+                            confirmation: {
+                                ...(order.confirmation || {}),
+                                source: 'admin_phone',
+                                confirmedByName: data.confirmedByName,
+                                confirmedAt: data.confirmedAt,
+                            },
+                        }
+                        : order
+                )
+            );
+            toast.success(
+                data.message || (isArabic ? 'تم تأكيد الطلب بالهاتف' : 'Order confirmed by phone')
+            );
+        } catch (error: any) {
+            toast.error(
+                error.response?.data?.message ||
+                    (isArabic ? 'تعذر تأكيد الطلب' : 'Could not confirm the order')
+            );
+        }
+    };
 
     const updateDeliveryStatus = async (orderId: string, deliveryStatus: string) => {
         try {
@@ -1649,6 +1729,10 @@ export function useAdminDashboard() {
         updateDeliveryStatus,
         updatePaymentStatus,
         orderComplete,
+        confirmByPhone,
+        markMessageSent,
+        confirmationFilter,
+        setConfirmationFilter,
         handleDeleteOrder,
         handleToggleCouponStatus,
         handleDeleteCoupon,

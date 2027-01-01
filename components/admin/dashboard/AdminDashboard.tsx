@@ -204,6 +204,10 @@ export function AdminDashboard() {
     updateDeliveryStatus,
     updatePaymentStatus,
     orderComplete,
+    confirmByPhone,
+    markMessageSent,
+    confirmationFilter,
+    setConfirmationFilter,
     handleDeleteOrder,
 
     // Coupon functions
@@ -347,6 +351,10 @@ export function AdminDashboard() {
             updateDeliveryStatus={updateDeliveryStatus}
             updatePaymentStatus={updatePaymentStatus}
             orderComplete={orderComplete}
+            confirmByPhone={confirmByPhone}
+            markMessageSent={markMessageSent}
+            confirmationFilter={confirmationFilter}
+            setConfirmationFilter={setConfirmationFilter}
             onDeleteOrder={handleDeleteOrder}
           />
         </TabsContent>
