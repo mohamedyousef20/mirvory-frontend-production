@@ -485,6 +485,8 @@ export function OrdersTab({
                                     <div className="flex flex-wrap items-center gap-1.5">
                                         {(() => {
                                             const status = effectiveConfirmationStatus(order);
+                                            // Once the parcel is on its way the delivery badge says it all.
+                                            if (["shipped", "delivered", "returned", "refused"].includes(status)) return null;
                                             const sentAt = order.confirmation?.sentAt;
                                             const awaiting = status === "pending_confirmation";
                                             const c = confirmationLabel(status, ar);
