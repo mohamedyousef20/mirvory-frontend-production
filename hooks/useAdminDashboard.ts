@@ -1047,6 +1047,46 @@ export function useAdminDashboard() {
         fetchOrders();
     }, [fetchOrders]);
 
+    // Records a WhatsApp message the owner sent by hand. Nothing is sent from here.
+    const markMessageSent = async (
+        orderId: string,
+        kind: 'confirmation' | 'status',
+        status?: string
+    ) => {
+        try {
+            const response = await orderService.logMessage(orderId, kind, status);
+            const data = response.data || {};
+            setOrders(prev =>
+                prev.map(order =>
+                    order._id === orderId
+                        ? {
+                            ...order,
+                            confirmationStatus: data.status || order.confirmationStatus,
+                            confirmation: {
+                                ...(order.confirmation || {}),
+                                sentAt: data.sentAt,
+                                sentCount: Number(order.confirmation?.sentCount || 0) + 1,
+                                lastMessage: kind === 'confirmation' ? 'confirmation' : `status:${status}`,
+                            },
+                        }
+                        : order
+                )
+            );
+            toast.success(
+                kind === 'confirmation'
+                    ? (isArabic ? 'تم تسجيل إرسال التأكيد' : 'Confirmation send recorded')
+                    : (isArabic ? 'تم تسجيل رسالة الحالة' : 'Status message recorded')
+            );
+            return true;
+        } catch (error: any) {
+            toast.error(
+                error.response?.data?.message ||
+                    (isArabic ? 'تعذر تسجيل الرسالة' : 'Could not record the message')
+            );
+            return false;
+        }
+    };
+
     // «تأكيد بالهاتف»: the admin called the customer. Logged on the order with who confirmed.
     const confirmByPhone = async (orderId: string) => {
         try {
@@ -1690,6 +1730,7 @@ export function useAdminDashboard() {
         updatePaymentStatus,
         orderComplete,
         confirmByPhone,
+        markMessageSent,
         confirmationFilter,
         setConfirmationFilter,
         handleDeleteOrder,

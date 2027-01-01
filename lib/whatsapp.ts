@@ -162,3 +162,39 @@ export function openWhatsAppConfirmation(order: any, customMessage?: string): bo
     window.open(url, "_blank", "noopener,noreferrer");
     return true;
 }
+
+// ─── Status-update messages (manual path) ─────────────────────────────────────
+export type StatusMessageKey = "shipped" | "out_for_delivery" | "delivered" | "delayed";
+
+export const STATUS_MESSAGE_LABELS: Record<StatusMessageKey, { ar: string; en: string }> = {
+  shipped: { ar: "تم الشحن", en: "Shipped" },
+  out_for_delivery: { ar: "مع المندوب", en: "Out for delivery" },
+  delivered: { ar: "تم التوصيل", en: "Delivered" },
+  delayed: { ar: "تأخير", en: "Delayed" },
+};
+
+/** The message the owner sends when an order changes state. */
+export function buildStatusMessage(order: any, status: StatusMessageKey): string {
+  const name = String(order?.deliveryInfo?.fullName || "").trim().split(/\s+/)[0] || "حضرتك";
+  const ref = `\u2066${order?.orderNumber || order?._id?.slice(0, 8) || ""}\u2069`;
+
+  switch (status) {
+    case "shipped":
+      return `أهلاً ${name} 👋\nطلبك رقم ${ref} من MIRVORY خرج من المخزن واتسلم لشركة الشحن.\nهنكلمك قبل التسليم، ولو محتاج أي حاجة ابعتلنا هنا.`;
+    case "out_for_delivery":
+      return `أهلاً ${name} 👋\nطلبك رقم ${ref} مع المندوب وفي الطريق لحضرتك النهاردة.\nبرجاء تكون متاح للاستلام، ومعاك مبلغ الأوردر لو الدفع عند الاستلام.`;
+    case "delivered":
+      return `أهلاً ${name} 👋\nطلبك رقم ${ref} اتسلم بنجاح، نتمنى تكون عجبتك.\nلو حصلت أي مشكلة في المقاس أو المنتج، عندك ١٤ يوم للاستبدال أو الاسترجاع — كلمنا هنا وهنساعدك.`;
+    case "delayed":
+    default:
+      return `أهلاً ${name} 👋\nبنعتذر على التأخير في طلبك رقم ${ref}.\nالطلب لسه في الطريق وهنوافيك بأي تحديث أول ما يتحرك. شكرًا لصبرك.`;
+  }
+}
+
+/** Opens WhatsApp with the status message pre-filled. Returns false for a bad number. */
+export function openWhatsAppStatus(order: any, status: StatusMessageKey): boolean {
+  const url = buildWhatsAppUrl(order, buildStatusMessage(order, status));
+  if (!url) return false;
+  window.open(url, "_blank", "noopener,noreferrer");
+  return true;
+}

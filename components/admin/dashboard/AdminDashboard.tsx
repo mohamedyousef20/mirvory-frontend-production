@@ -205,6 +205,7 @@ export function AdminDashboard() {
     updatePaymentStatus,
     orderComplete,
     confirmByPhone,
+    markMessageSent,
     confirmationFilter,
     setConfirmationFilter,
     handleDeleteOrder,
@@ -351,6 +352,7 @@ export function AdminDashboard() {
             updatePaymentStatus={updatePaymentStatus}
             orderComplete={orderComplete}
             confirmByPhone={confirmByPhone}
+            markMessageSent={markMessageSent}
             confirmationFilter={confirmationFilter}
             setConfirmationFilter={setConfirmationFilter}
             onDeleteOrder={handleDeleteOrder}

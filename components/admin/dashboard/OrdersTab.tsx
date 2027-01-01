@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { manualPaymentService } from "@/lib/api";
-import { openWhatsAppConfirmation, getOrderPhone } from "@/lib/whatsapp";
+import { openWhatsAppConfirmation, getOrderPhone, openWhatsAppStatus, STATUS_MESSAGE_LABELS, type StatusMessageKey } from "@/lib/whatsapp";
 import {
     CONFIRMATION_FILTERS,
     confirmationLabel,
@@ -24,7 +24,7 @@ import {
     ShoppingBag, User, Phone, MapPin, CreditCard,
     Truck, Package, Calendar, Hash, CheckCircle2,
     Clock, XCircle, ExternalLink,
-    Gift, Trash2, MessageCircle, Filter, X, Search, PhoneCall, ShieldCheck
+    Gift, Trash2, MessageCircle, Filter, X, Search, PhoneCall, ShieldCheck, Send
 } from "lucide-react";
 
 interface OrdersTabProps {
@@ -41,6 +41,7 @@ interface OrdersTabProps {
     markItemAsPrepared?: (orderId: string, itemId: string) => void;
     // WhatsApp confirmation
     confirmByPhone?: (orderId: string) => void;
+    markMessageSent?: (orderId: string, kind: "confirmation" | "status", status?: string) => Promise<boolean> | void;
     confirmationFilter?: string;
     setConfirmationFilter?: (value: string) => void;
 }
@@ -83,6 +84,7 @@ export function OrdersTab({
     onDeleteOrder,
     markItemAsPrepared,
     confirmByPhone,
+    markMessageSent,
     confirmationFilter = "all",
     setConfirmationFilter,
 }: OrdersTabProps) {
@@ -96,6 +98,8 @@ export function OrdersTab({
     const [deliveryMethodFilter, setDeliveryMethodFilter] = useState("all");
     const [paymentMethodFilter, setPaymentMethodFilter] = useState("all");
     const [dateFilter, setDateFilter] = useState("all");
+    // Which order's «أبعت تحديث الحالة» chips are open
+    const [statusMenuFor, setStatusMenuFor] = useState<string | null>(null);
 
     // Filter orders
     const filteredOrders = orders.filter((order: any) => {
@@ -189,8 +193,21 @@ export function OrdersTab({
                     ? "رقم هاتف العميل غير صالح أو غير موجود"
                     : "Customer phone number is missing or invalid"
             );
+            return;
         }
-    }, [ar]);
+        // The message leaves from his own WhatsApp; this only records that it did.
+        markMessageSent?.(order._id, "confirmation");
+    }, [ar, markMessageSent]);
+
+    const handleSendStatus = useCallback((order: any, status: StatusMessageKey) => {
+        const opened = openWhatsAppStatus(order, status);
+        setStatusMenuFor(null);
+        if (!opened) {
+            toast.error(ar ? "رقم هاتف العميل غير صالح أو غير موجود" : "Customer phone number is missing or invalid");
+            return;
+        }
+        markMessageSent?.(order._id, "status", status);
+    }, [ar, markMessageSent]);
 
 
     const getPaymentMethodLabel = (method: string) => {
@@ -467,10 +484,21 @@ export function OrdersTab({
                                     </div>
                                     <div className="flex flex-wrap items-center gap-1.5">
                                         {(() => {
-                                            const c = confirmationLabel(effectiveConfirmationStatus(order), ar);
+                                            const status = effectiveConfirmationStatus(order);
+                                            const sentAt = order.confirmation?.sentAt;
+                                            const awaiting = status === "pending_confirmation";
+                                            const c = confirmationLabel(status, ar);
+                                            const label = awaiting
+                                                ? (sentAt
+                                                    ? (ar ? "تأكيد: اتبعت — مستني رد" : "Confirm: sent, awaiting reply")
+                                                    : (ar ? "تأكيد: لسه ما اتبعتش" : "Confirm: not sent"))
+                                                : (ar ? `تأكيد: ${c.label}` : `Confirm: ${c.label}`);
+                                            const cls = awaiting && sentAt
+                                                ? "bg-sky-50 text-sky-700 border-sky-200"
+                                                : c.className;
                                             return (
-                                                <Badge variant="outline" className={`text-xs rounded-full px-2.5 py-0.5 font-medium border ${c.className}`}>
-                                                    {c.label}
+                                                <Badge variant="outline" className={`text-xs rounded-full px-2.5 py-0.5 font-medium border ${cls}`}>
+                                                    {label}
                                                 </Badge>
                                             );
                                         })()}
@@ -830,6 +858,35 @@ export function OrdersTab({
                                             <MessageCircle className="h-4 w-4 mr-1.5" />
                                             {ar ? "إرسال تأكيد واتساب" : "Send WhatsApp Confirmation"}
                                         </Button>
+
+                                        {/* ── Status update message ─────────────────── */}
+                                        <div className="space-y-2">
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => setStatusMenuFor(statusMenuFor === order._id ? null : order._id)}
+                                                disabled={!hasValidPhone}
+                                                className="w-full h-11 sm:h-10 rounded-xl text-sm font-semibold border-sky-200 text-sky-700 hover:bg-sky-50"
+                                            >
+                                                <Send className="h-4 w-4 mr-1.5" />
+                                                {ar ? "أبعت تحديث الحالة" : "Send status update"}
+                                            </Button>
+                                            {statusMenuFor === order._id && (
+                                                <div className="grid grid-cols-2 gap-2" data-interactive="true">
+                                                    {(Object.keys(STATUS_MESSAGE_LABELS) as StatusMessageKey[]).map((key) => (
+                                                        <Button
+                                                            key={key}
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() => handleSendStatus(order, key)}
+                                                            className="h-10 rounded-xl text-xs font-semibold border-slate-200 text-slate-700 hover:bg-slate-50"
+                                                        >
+                                                            {ar ? STATUS_MESSAGE_LABELS[key].ar : STATUS_MESSAGE_LABELS[key].en}
+                                                        </Button>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
 
                                         {/* ── Confirm by phone ─────────────────────── */}
                                         {confirmByPhone && canConfirmByPhone(effectiveConfirmationStatus(order)) && (
