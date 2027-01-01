@@ -12,12 +12,19 @@ import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { manualPaymentService } from "@/lib/api";
 import { openWhatsAppConfirmation, getOrderPhone } from "@/lib/whatsapp";
+import {
+    CONFIRMATION_FILTERS,
+    confirmationLabel,
+    effectiveConfirmationStatus,
+    canShip,
+    canConfirmByPhone,
+} from "@/lib/orderConfirmation";
 import { ShipmentEditorDialog } from "@/components/admin/dashboard/ShipmentEditorDialog";
 import {
     ShoppingBag, User, Phone, MapPin, CreditCard,
     Truck, Package, Calendar, Hash, CheckCircle2,
     Clock, XCircle, ExternalLink,
-    Gift, Trash2, MessageCircle, Filter, X, Search
+    Gift, Trash2, MessageCircle, Filter, X, Search, PhoneCall, ShieldCheck
 } from "lucide-react";
 
 interface OrdersTabProps {
@@ -32,6 +39,10 @@ interface OrdersTabProps {
     orderComplete: (orderId: string, code: string) => void;
     onDeleteOrder?: (orderId: string) => void;
     markItemAsPrepared?: (orderId: string, itemId: string) => void;
+    // WhatsApp confirmation
+    confirmByPhone?: (orderId: string) => void;
+    confirmationFilter?: string;
+    setConfirmationFilter?: (value: string) => void;
 }
 
 // ── Shared label row inside a card ────────────────────────────────────────────
@@ -70,7 +81,10 @@ export function OrdersTab({
     pagination, onPageChange,
     updateDeliveryStatus, updatePaymentStatus, orderComplete,
     onDeleteOrder,
-    markItemAsPrepared
+    markItemAsPrepared,
+    confirmByPhone,
+    confirmationFilter = "all",
+    setConfirmationFilter,
 }: OrdersTabProps) {
     const router = useRouter();
     const ar = isArabic;
@@ -264,9 +278,9 @@ export function OrdersTab({
                     )}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
                     {/* Search */}
-                    <div className="col-span-1 md:col-span-2 xl:col-span-2">
+                    <div className="col-span-2 md:col-span-2 xl:col-span-2">
                         <Label className="text-xs text-slate-500 mb-1 block">
                             {ar ? "بحث" : "Search"}
                         </Label>
@@ -299,6 +313,33 @@ export function OrdersTab({
                             </SelectContent>
                         </Select>
                     </div>
+
+                    {/* WhatsApp confirmation (server-side filter) */}
+                    {setConfirmationFilter && (
+                        <div>
+                            <Label className="text-xs text-slate-500 mb-1 block">
+                                {ar ? "تأكيد واتساب" : "WhatsApp confirmation"}
+                            </Label>
+                            <Select
+                                value={confirmationFilter}
+                                onValueChange={(v: string) => {
+                                    setConfirmationFilter(v);
+                                    onPageChange(1);
+                                }}
+                            >
+                                <SelectTrigger className="h-9 text-sm">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {CONFIRMATION_FILTERS.map((f) => (
+                                        <SelectItem key={f.value} value={f.value}>
+                                            {ar ? f.ar : f.en}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    )}
 
                     {/* Payment Status */}
                     <div>
@@ -417,14 +458,22 @@ export function OrdersTab({
                                 className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden cursor-pointer hover:shadow-md hover:border-slate-300 transition-all active:scale-[0.99] group"
                             >
                                 {/* ── Card header ──────────────────────────────── */}
-                                <div className="px-4 py-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
+                                <div className="px-4 py-3 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                                    <div className="flex min-w-0 items-center gap-2">
                                         <Hash className="h-3.5 w-3.5 text-slate-400" />
-                                        <span className="text-sm font-bold text-slate-800 font-mono">
+                                        <span className="text-sm font-bold text-slate-800 font-mono truncate">
                                             {order.orderNumber}
                                         </span>
                                     </div>
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                        {(() => {
+                                            const c = confirmationLabel(effectiveConfirmationStatus(order), ar);
+                                            return (
+                                                <Badge variant="outline" className={`text-xs rounded-full px-2.5 py-0.5 font-medium border ${c.className}`}>
+                                                    {c.label}
+                                                </Badge>
+                                            );
+                                        })()}
                                         <StatusBadge value={order.deliveryStatus || "pending"} map={deliveryStatusMap} />
                                         <ExternalLink className="h-3.5 w-3.5 text-slate-300 group-hover:text-slate-500 transition-colors" />
                                     </div>
@@ -745,7 +794,15 @@ export function OrdersTab({
                                                 </SelectTrigger>
                                                 <SelectContent className="rounded-xl">
                                                     <SelectItem value="pending">{ar ? "قيد الانتظار" : "Pending"}</SelectItem>
-                                                    <SelectItem value="shipped">{ar ? "تم الشحن" : "Shipped"}</SelectItem>
+                                                    <SelectItem
+                                                        value="shipped"
+                                                        disabled={!canShip(effectiveConfirmationStatus(order))}
+                                                    >
+                                                        {ar ? "تم الشحن" : "Shipped"}
+                                                        {!canShip(effectiveConfirmationStatus(order))
+                                                            ? (ar ? " — أكّد الطلب الأول" : " — confirm first")
+                                                            : ""}
+                                                    </SelectItem>
                                                     <SelectItem value="delivered">{ar ? "تم التوصيل" : "Delivered"}</SelectItem>
                                                     <SelectItem value="cancelled">{ar ? "ملغي" : "Cancelled"}</SelectItem>
                                                 </SelectContent>
@@ -765,7 +822,7 @@ export function OrdersTab({
                                                     ? (ar ? "فتح واتساب برسالة تأكيد الطلب" : "Open WhatsApp with the confirmation message")
                                                     : (ar ? "رقم هاتف العميل غير صالح" : "Customer phone number is invalid")
                                             }
-                                            className={`w-full h-10 rounded-xl text-sm font-semibold transition-all active:scale-[0.98] ${hasValidPhone
+                                            className={`w-full h-11 sm:h-10 rounded-xl text-sm font-semibold transition-all active:scale-[0.98] ${hasValidPhone
                                                 ? "border-green-200 text-green-700 hover:bg-green-50 hover:border-green-300 hover:text-green-800"
                                                 : "border-slate-200 text-slate-400 cursor-not-allowed"
                                                 }`}
@@ -774,13 +831,47 @@ export function OrdersTab({
                                             {ar ? "إرسال تأكيد واتساب" : "Send WhatsApp Confirmation"}
                                         </Button>
 
+                                        {/* ── Confirm by phone ─────────────────────── */}
+                                        {confirmByPhone && canConfirmByPhone(effectiveConfirmationStatus(order)) && (
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => {
+                                                    if (window.confirm(
+                                                        ar
+                                                            ? "تأكيد الطلب بعد الاتصال بالعميل؟ هيتسجل اسمك ووقت التأكيد."
+                                                            : "Confirm this order after calling the customer? Your name and the time will be recorded."
+                                                    )) {
+                                                        confirmByPhone(order._id);
+                                                    }
+                                                }}
+                                                disabled={canShip(effectiveConfirmationStatus(order))}
+                                                className={`w-full h-11 sm:h-10 rounded-xl text-sm font-semibold ${canShip(effectiveConfirmationStatus(order))
+                                                    ? "border-emerald-100 bg-emerald-50/60 text-emerald-600 cursor-default"
+                                                    : "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                                                    }`}
+                                            >
+                                                {canShip(effectiveConfirmationStatus(order)) ? (
+                                                    <>
+                                                        <ShieldCheck className="h-4 w-4 mr-1.5" />
+                                                        {ar ? "مؤكد" : "Confirmed"}
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <PhoneCall className="h-4 w-4 mr-1.5" />
+                                                        {ar ? "تأكيد بالهاتف" : "Confirm by phone"}
+                                                    </>
+                                                )}
+                                            </Button>
+                                        )}
+
                                         {/* Complete button */}
                                         <Button
                                             variant="default"
                                             size="sm"
                                             onClick={() => orderComplete(order._id, order.secretCode)}
                                             disabled={order.deliveryStatus === "delivered"}
-                                            className={`w-full h-10 rounded-xl text-sm font-semibold transition-all active:scale-[0.98] ${order.deliveryStatus === "delivered"
+                                            className={`w-full h-11 sm:h-10 rounded-xl text-sm font-semibold transition-all active:scale-[0.98] ${order.deliveryStatus === "delivered"
                                                 ? "bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200"
                                                 : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
                                                 }`}

@@ -469,6 +469,8 @@ export const orderService = {
   }) => api.patch('/api/orders/shipment', data),
   updateDeliveryStatus: (id: string, deliveryStatus: string) =>
     api.patch(`/api/orders/updateDelivery`, { id, deliveryStatus }),
+  // «تأكيد بالهاتف» — only a confirmed order may ship
+  confirmByPhone: (id: string) => api.patch(`/api/orders/${id}/confirm-phone`),
 
   updatePaymentStatus: (orderId: string, status: string) =>
     api.patch(`/api/orders/update-payment`, {
